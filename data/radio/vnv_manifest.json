@@ -1,0 +1,30 @@
+{
+  "manifest_version": 1,
+  "station_id": "vnv_night_vibes",
+  "station_name": "Vinit Night Vibes",
+  "station_tagline": "Jaipur after dark — stories between the signals.",
+  "default_audio_bus": "Radio",
+  "rights_policy": {
+    "required_field": "rights_verified",
+    "allow_playback_only_when_boolean_true": true,
+    "missing_or_non_boolean_value": "deny"
+  },
+  "tracks": [
+    {
+      "track_id": "vnv_test_unverified_001",
+      "title": "Unverified Test Entry — Blocked",
+      "artist": "VNV Test Record",
+      "resource_path": "",
+      "rights_verified": false,
+      "test_only": true,
+      "block_reason": "Rights have not been verified; this entry must never play."
+    }
+  ],
+  "mystery_triggers": [
+    {
+      "trigger_id": "vnv_after_hours_signal_01",
+      "mission_id": "m03_missing_register",
+      "requires_explicit_story_condition": true
+    }
+  ]
+}

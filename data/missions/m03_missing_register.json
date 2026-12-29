@@ -1,0 +1,109 @@
+{
+  "schema_version": 1,
+  "mission_id": "m03_missing_register",
+  "mission_type": "investigation",
+  "title": {
+    "en": "The Missing Register",
+    "hi": "गुमशुदा रजिस्टर"
+  },
+  "summary": {
+    "en": "A late-night register has disappeared from a closed records room. Establish who last handled it and decide where its custody should remain.",
+    "hi": "बंद रिकॉर्ड कक्ष से रात का एक रजिस्टर गायब है। पता लगाएँ कि उसे आख़िरी बार किसने संभाला था और तय करें कि उसकी ज़िम्मेदारी किसके पास रहेगी।"
+  },
+  "chapter": "Pink City After Hours",
+  "location_id": "old_city_records_annex",
+  "required_clues": [
+    "clue_shift_handover_stamp",
+    "clue_duplicate_entry_number"
+  ],
+  "objectives": [
+    {
+      "objective_id": "m03_obj_01",
+      "label": {
+        "en": "Check the last handover entry",
+        "hi": "आख़िरी हैंडओवर प्रविष्टि जाँचें"
+      },
+      "completion_flag": "m03_handover_checked"
+    },
+    {
+      "objective_id": "m03_obj_02",
+      "label": {
+        "en": "Compare the duplicate entry number",
+        "hi": "डुप्लिकेट प्रविष्टि संख्या का मिलान करें"
+      },
+      "completion_flag": "m03_duplicate_compared"
+    },
+    {
+      "objective_id": "m03_obj_03",
+      "label": {
+        "en": "Resolve the register's custody",
+        "hi": "रजिस्टर की ज़िम्मेदारी तय करें"
+      },
+      "completion_flag": "m03_custody_resolved"
+    }
+  ],
+  "persistent_choices": [
+    {
+      "choice_id": "c01_register_custody",
+      "persistent": true,
+      "storage_key": "branching_choices",
+      "persistent_flag_storage_key": "canon_flags",
+      "prompt": {
+        "en": "Who should hold the register until the discrepancy is verified?",
+        "hi": "अंतर की पुष्टि होने तक रजिस्टर किसके पास रहना चाहिए?"
+      },
+      "options": [
+        {
+          "option_id": "leave_with_ira",
+          "label": {
+            "en": "Leave it with Ira under a signed seal",
+            "hi": "हस्ताक्षरित सील के साथ इरा के पास रहने दें"
+          },
+          "persistent_flag": "canon_m03_register_with_ira",
+          "state_delta": {
+            "trust": 5.0,
+            "heat": -1.0,
+            "exposure": 0.0
+          },
+          "follow_up_branch": "m04_ira_private_audit"
+        },
+        {
+          "option_id": "seal_at_records_desk",
+          "label": {
+            "en": "Seal it at the records desk",
+            "hi": "रिकॉर्ड डेस्क पर सील करके रखें"
+          },
+          "persistent_flag": "canon_m03_register_sealed",
+          "state_delta": {
+            "trust": 1.0,
+            "heat": 2.0,
+            "exposure": -2.0
+          },
+          "follow_up_branch": "m04_official_inventory_review"
+        },
+        {
+          "option_id": "copy_and_return",
+          "label": {
+            "en": "Make a verified copy and return the original",
+            "hi": "प्रमाणित प्रति बनाकर मूल रजिस्टर वापस रखें"
+          },
+          "persistent_flag": "canon_m03_register_copied",
+          "state_delta": {
+            "trust": 2.0,
+            "heat": 0.0,
+            "exposure": 3.0
+          },
+          "follow_up_branch": "m04_duplicate_entry_trace"
+        }
+      ]
+    }
+  ],
+  "completion": {
+    "required_flags": [
+      "m03_handover_checked",
+      "m03_duplicate_compared",
+      "m03_custody_resolved"
+    ],
+    "completion_flag": "canon_m03_missing_register_complete"
+  }
+}
