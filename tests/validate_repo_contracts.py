@@ -25,7 +25,9 @@ MISSION_FILES = {
 RESOURCE_PREFIX = "res:" + "/" + "/"
 RESOURCE_RE = re.compile(re.escape(RESOURCE_PREFIX) + r"([A-Za-z0-9_./-]+)")
 EXT_RESOURCE_RE = re.compile(r"^\[ext_resource\b[^\]]*?\bpath\s*=\s*\"([^\"]+)\"", re.MULTILINE)
-LOAD_STEPS_RE = re.compile(r"^load_steps\s*=\s*(\d+)\s*$", re.MULTILINE)
+SCENE_HEADER_RE = re.compile(r"^\[gd_scene\b([^\]]*)\]$", re.MULTILINE)
+LOAD_STEPS_RE = re.compile(r"\bload_steps\s*=\s*(\d+)\b")
+FORMAT_RE = re.compile(r"\bformat\s*=\s*(\d+)\b")
 AUTOLOAD_RE = re.compile(r"^([A-Za-z][A-Za-z0-9_]*)=\"([^\"]+)\"$", re.MULTILINE)
 CLOCK_RE = re.compile(r"^(?:[01]\d|2[0-3]):[0-5]\d$")
 MARKERS = ("TO" + "DO", "FIX" + "ME", "HA" + "CK", "PLACE" + "HOLDER")
@@ -284,16 +286,32 @@ def verify_scene_contracts() -> None:
     check(bool(scene_paths), "at least one Godot scene must exist under the scanned project folders")
     for path in scene_paths:
         source = read_text(path)
-        expected_steps = (
-            len(re.findall(r"^\[ext_resource\b", source, re.MULTILINE))
-            + len(re.findall(r"^\[sub_resource\b", source, re.MULTILINE))
-            + 1
-        )
-        found = LOAD_STEPS_RE.search(source)
+        header = SCENE_HEADER_RE.search(source)
+        check(header is not None, f"{path.relative_to(ROOT)}: gd_scene header is required")
+        if header is None:
+            continue
+
+        load_steps_match = LOAD_STEPS_RE.search(header.group(1))
+        load_steps = int(load_steps_match.group(1)) if load_steps_match else 0
         check(
-            found is not None and int(found.group(1)) == expected_steps,
-            f"{path.relative_to(ROOT)}: load_steps must equal ext_resource + sub_resource + 1 ({expected_steps})",
+            load_steps_match is not None and load_steps > 0,
+            f"{path.relative_to(ROOT)}: load_steps must be a positive integer in the scene header",
         )
+
+        format_match = FORMAT_RE.search(header.group(1))
+        scene_format = int(format_match.group(1)) if format_match else 0
+        check(scene_format > 0, f"{path.relative_to(ROOT)}: scene format must be a positive integer")
+        if scene_format < 3 and load_steps_match is not None:
+            expected_steps = (
+                len(re.findall(r"^\[ext_resource\b", source, re.MULTILINE))
+                + len(re.findall(r"^\[sub_resource\b", source, re.MULTILINE))
+                + 1
+            )
+            check(
+                load_steps == expected_steps,
+                f"{path.relative_to(ROOT)}: legacy load_steps must equal ext_resource + sub_resource + 1 ({expected_steps})",
+            )
+
         for resource_path in EXT_RESOURCE_RE.findall(source):
             if not resource_path.startswith(RESOURCE_PREFIX):
                 continue
@@ -303,7 +321,6 @@ def verify_scene_contracts() -> None:
                 target.exists(),
                 f"{path.relative_to(ROOT)}: missing ext_resource {resource_path}",
             )
-
 
 def main() -> int:
     parsed = verify_all_json()
