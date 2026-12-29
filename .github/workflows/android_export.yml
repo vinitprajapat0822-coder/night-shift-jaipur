@@ -268,7 +268,8 @@ jobs:
             else
               echo "::error::Debug keystore mode was not resolved."
               exit 1
-            fi          else
+            fi
+          else
             printf '%s' "$ANDROID_RELEASE_KEYSTORE_BASE64" | base64 --decode > "$key_path"
             test -s "$key_path"
             {
