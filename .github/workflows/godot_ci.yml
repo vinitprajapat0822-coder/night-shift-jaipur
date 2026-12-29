@@ -137,10 +137,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          probe=".m4_ci_project_probe.gd"
-          trap 'rm -f "$probe"' EXIT
-          cat > "$probe" <<'GDSCRIPT'
-          extends SceneTree
+          probe_script=".m4_ci_project_probe.gd"
+          probe_scene=".m4_ci_project_probe.tscn"
+          trap 'rm -f "$probe_script" "$probe_scene"' EXIT
+
+          cat > "$probe_script" <<'GDSCRIPT'
+          extends Node
 
           const ROOTS: PackedStringArray = [
             "res://systems",
@@ -148,16 +150,10 @@ jobs:
             "res://world",
             "res://tests"
           ]
-          const QA_METHODS: PackedStringArray = [
-            "_check_mission_chain_and_choice",
-            "_check_npc_schedule_bounds",
-            "_check_vnv_boolean_rights_gate",
-            "_check_save_payload_round_trip"
-          ]
 
           var _script_load_failures: int = 0
 
-          func _initialize() -> void:
+          func _ready() -> void:
             var script_paths: Array[String] = []
             for root_path: String in ROOTS:
               _collect_scripts(root_path, script_paths)
@@ -165,7 +161,7 @@ jobs:
 
             if script_paths.is_empty():
               push_error("[M4 Godot] No project GDScripts were discovered.")
-              quit(1)
+              await _finish(1)
               return
 
             for script_path: String in script_paths:
@@ -184,34 +180,24 @@ jobs:
               "Script"
             ) as Script
             if qa_script == null:
-              push_error("[M4 Godot] Existing M3 QA script failed to load in project context.")
-              quit(1)
+              push_error("[M4 Godot] Existing M3 QA suite failed to load in project context.")
+              await _finish(1)
               return
 
-            var qa_instance: Object = qa_script.new()
-            if qa_instance == null:
-              push_error("[M4 Godot] Existing M3 QA script could not be instantiated.")
-              quit(1)
+            var qa_instance: RefCounted = qa_script.new() as RefCounted
+            if qa_instance == null or not qa_instance.has_method("run_checks"):
+              push_error("[M4 Godot] Existing M3 QA suite could not be instantiated or has no run_checks method.")
+              await _finish(1)
               return
 
-            for method_name: String in QA_METHODS:
-              if not qa_instance.has_method(method_name):
-                push_error("[M4 Godot] M3 QA method is missing: %s" % method_name)
-                _script_load_failures += 1
-                continue
-              qa_instance.call(method_name)
-
-            var passed_value: Variant = qa_instance.get("_passed_checks")
+            var qa_result: Variant = qa_instance.call("run_checks")
             var failed_value: Variant = qa_instance.get("_failed_checks")
-            var passed_count: int = int(passed_value) if typeof(passed_value) == TYPE_INT else 0
             var failed_count: int = int(failed_value) if typeof(failed_value) == TYPE_INT else 1
-            print("[M3 QA] Project-context checks passed: %d; failed: %d." % [
-              passed_count,
-              failed_count
-            ])
+            var qa_passed: bool = typeof(qa_result) == TYPE_BOOL and bool(qa_result)
+            print("[M3 QA] Project-context checks failed: %d." % failed_count)
 
-            var exit_code: int = 1 if _script_load_failures > 0 or failed_count > 0 else 0
-            quit(exit_code)
+            var exit_code: int = 1 if _script_load_failures > 0 or failed_count > 0 or not qa_passed else 0
+            await _finish(exit_code)
 
           func _collect_scripts(directory_path: String, output: Array[String]) -> void:
             var directory: DirAccess = DirAccess.open(directory_path)
@@ -224,9 +210,22 @@ jobs:
                 output.append(directory_path + "/" + file_name)
             for child_name: String in directory.get_directories():
               _collect_scripts(directory_path + "/" + child_name, output)
+
+          func _finish(exit_code: int) -> void:
+            await get_tree().process_frame
+            get_tree().quit(exit_code)
           GDSCRIPT
 
-          "$GODOT_BIN" --headless --path . --script "res://$probe"
+          cat > "$probe_scene" <<'TSCN'
+          [gd_scene load_steps=2 format=3]
+
+          [ext_resource type="Script" path="res://.m4_ci_project_probe.gd" id="1_probe"]
+
+          [node name="M4ProjectProbe" type="Node"]
+          script = ExtResource("1_probe")
+          TSCN
+
+          "$GODOT_BIN" --headless --path . "res://$probe_scene"
 
       - name: Report Godot runtime validation status
         if: always()
