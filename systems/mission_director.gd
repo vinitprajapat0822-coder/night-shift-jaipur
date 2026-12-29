@@ -98,8 +98,13 @@ func can_start_mission(mission_id: StringName) -> bool:
 	var required_clues_value: Variant = mission_data.get("required_clues", [])
 	if not (required_clues_value is Array):
 		return false
+	var save_snapshot: Dictionary = SaveManager.get_save_snapshot()
+	var saved_clues_value: Variant = save_snapshot.get("clues", [])
+	if not (saved_clues_value is Array):
+		return false
+	var saved_clues: Array = saved_clues_value
 	for clue_value: Variant in required_clues_value:
-		if not SaveManager.get_save_snapshot().get("clues", []).has(str(clue_value)):
+		if not saved_clues.has(str(clue_value)):
 			return false
 	return true
 
@@ -123,7 +128,9 @@ func start_mission(mission_id: StringName) -> bool:
 				if not objective_id.is_empty() and not objective_map.has(objective_id):
 					objective_map[objective_id] = false
 	objective_states[mission_key] = objective_map
-	_persist_progress()
+	if not _persist_progress():
+		active_missions.erase(mission_key)
+		return false
 	_publish_mission_state(mission_key, &"active")
 	return true
 
@@ -160,10 +167,10 @@ func mark_objective_complete(mission_id: StringName, objective_id: String) -> bo
 	objective_map[objective_id] = true
 	objective_states[mission_key] = objective_map
 	if _are_objectives_complete(mission_key):
-		_complete_mission(mission_key)
-	else:
-		_persist_progress()
-		_publish_mission_state(mission_key, &"active")
+		return _complete_mission(mission_key)
+	if not _persist_progress():
+		return false
+	_publish_mission_state(mission_key, &"active")
 	return true
 
 
@@ -187,12 +194,11 @@ func apply_choice(choice_id: StringName, option_id: StringName) -> bool:
 	var persistent_value: Variant = choice_data.get("persistent", false)
 	if typeof(persistent_value) != TYPE_BOOL or not bool(persistent_value):
 		return false
-	if not start_mission(StringName(mission_id)) and not active_missions.has(mission_id):
-		return false
-
 	var stored_option: String = SaveManager.get_branching_choice(String(choice_id))
 	if not stored_option.is_empty():
 		return stored_option == String(option_id)
+	if not start_mission(StringName(mission_id)) and not active_missions.has(mission_id):
+		return false
 
 	var required_objectives_value: Variant = choice_data.get("requires_objectives", [])
 	if not (required_objectives_value is Array):
@@ -294,15 +300,13 @@ func _find_choice(choice_id: StringName) -> Dictionary:
 
 func _restore_progress() -> void:
 	var saved: Dictionary = SaveManager.get_npc_memory(PERSISTENCE_MEMORY_ID)
-	if saved.is_empty():
-		return
-
-	var objective_value: Variant = saved.get("objective_states", {})
-	if objective_value is Dictionary:
-		var saved_objectives: Dictionary = objective_value
-		objective_states = saved_objectives.duplicate(true)
-	active_missions = _string_array_from_variant(saved.get("active_missions", []))
-	completed_missions = _string_array_from_variant(saved.get("completed_missions", []))
+	if not saved.is_empty():
+		var objective_value: Variant = saved.get("objective_states", {})
+		if objective_value is Dictionary:
+			var saved_objectives: Dictionary = objective_value
+			objective_states = saved_objectives.duplicate(true)
+		active_missions = _string_array_from_variant(saved.get("active_missions", []))
+		completed_missions = _string_array_from_variant(saved.get("completed_missions", []))
 
 	for mission_key: Variant in mission_definitions.keys():
 		var mission_id: String = str(mission_key)
@@ -315,7 +319,7 @@ func _restore_progress() -> void:
 					var objective: Dictionary = objective_value_item
 					var objective_id: String = str(objective.get("objective_id", ""))
 					var completion_flag: String = str(objective.get("completion_flag", ""))
-					if not objective_id.is_empty() and SaveManager.has_canon_flag(completion_flag):
+					if not objective_id.is_empty() and not completion_flag.is_empty() and SaveManager.has_canon_flag(completion_flag):
 						objective_map[objective_id] = true
 
 		var choices_value: Variant = mission_data.get("persistent_choices", [])
@@ -340,38 +344,47 @@ func _restore_progress() -> void:
 				active_missions.erase(mission_id)
 
 	_persist_progress()
+	for mission_key: Variant in mission_definitions.keys():
+		var restored_mission_id: String = str(mission_key)
+		if _are_objectives_complete(restored_mission_id) and not completed_missions.has(restored_mission_id):
+			_complete_mission(restored_mission_id)
 
 
-func _complete_mission(mission_id: String) -> void:
+func _complete_mission(mission_id: String) -> bool:
 	var mission_data: Dictionary = mission_definitions[mission_id]
 	var completion_value: Variant = mission_data.get("completion", {})
 	if not (completion_value is Dictionary):
-		return
+		return false
 	var completion_data: Dictionary = completion_value
-	var completion_flag: String = str(completion_data.get("completion_flag", ""))
-	if not completion_flag.is_empty() and not SaveManager.add_canon_flag(completion_flag):
-		return
 
 	var unlocked_clues_value: Variant = completion_data.get("unlocked_clues", [])
 	if unlocked_clues_value is Array:
 		for clue_value: Variant in unlocked_clues_value:
 			if not SaveManager.add_clue(str(clue_value)):
-				return
+				return false
 
+	var completion_flag: String = str(completion_data.get("completion_flag", ""))
+	if completion_flag.is_empty() or not SaveManager.add_canon_flag(completion_flag):
+		return false
 	if not completed_missions.has(mission_id):
 		completed_missions.append(mission_id)
 	active_missions.erase(mission_id)
-	_persist_progress()
+	if not _persist_progress():
+		return false
 	_publish_mission_state(mission_id, &"completed")
+	return true
 
 
 func _are_objectives_complete(mission_id: String) -> bool:
 	var mission_data: Dictionary = mission_definitions[mission_id]
 	var objectives_value: Variant = mission_data.get("objectives", [])
-	if not (objectives_value is Array) or objectives_value.is_empty():
+	if not (objectives_value is Array):
+		return false
+	var objectives: Array = objectives_value
+	if objectives.is_empty():
 		return false
 	var objective_map: Dictionary = _get_objective_map(mission_id)
-	for objective_value: Variant in objectives_value:
+	for objective_value: Variant in objectives:
 		if not (objective_value is Dictionary):
 			return false
 		var objective: Dictionary = objective_value
