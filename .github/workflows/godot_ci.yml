@@ -107,7 +107,12 @@ jobs:
         if: always()
         shell: bash
         run: |
-          if [[ "${{ steps.godot.outputs.available }}" == "true" ]]; then
+          if [[ "${{ steps.godot.outcome }}" == "skipped" ]]; then
+            {
+              echo "### Godot 4.8 runtime validation: NOT RUN"
+              echo "An earlier CI gate failed, so engine installation and runtime validation did not start."
+            } >> "$GITHUB_STEP_SUMMARY"
+          elif [[ "${{ steps.godot.outputs.available }}" == "true" ]]; then
             {
               echo "### Godot 4.8 runtime validation"
               echo "Godot 4.8 stable was installed. Import, GDScript parser, and M3 QA step results are shown above."
@@ -116,6 +121,6 @@ jobs:
           else
             {
               echo "### Godot 4.8 runtime validation: SKIPPED"
-              echo "The runner could not obtain Godot 4.8 stable. Headless import, GDScript parsing, and M3 QA were not executed and are not passed."
+              echo "Godot 4.8 stable could not be obtained or extracted in the runner. Headless import, GDScript parsing, and M3 QA were not executed and are not passed."
             } >> "$GITHUB_STEP_SUMMARY"
           fi
