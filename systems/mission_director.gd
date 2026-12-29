@@ -187,7 +187,6 @@ func apply_choice(choice_id: StringName, option_id: StringName) -> bool:
 	var option_value: Variant = lookup.get("option", {})
 	if not (mission_value is Dictionary) or not (choice_value is Dictionary) or not (option_value is Dictionary):
 		return false
-	var mission_data: Dictionary = mission_value
 	var choice_data: Dictionary = choice_value
 	var option_data: Dictionary = option_value
 
