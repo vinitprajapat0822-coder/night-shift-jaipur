@@ -183,10 +183,9 @@ func apply_choice(choice_id: StringName, option_id: StringName) -> bool:
 		return false
 
 	var mission_id: String = str(lookup.get("mission_id", ""))
-	var mission_value: Variant = lookup.get("mission", {})
 	var choice_value: Variant = lookup.get("choice", {})
 	var option_value: Variant = lookup.get("option", {})
-	if not (mission_value is Dictionary) or not (choice_value is Dictionary) or not (option_value is Dictionary):
+	if not (choice_value is Dictionary) or not (option_value is Dictionary):
 		return false
 	var choice_data: Dictionary = choice_value
 	var option_data: Dictionary = option_value
@@ -288,7 +287,7 @@ func _find_choice(choice_id: StringName, option_id: StringName = &"") -> Diction
 			for option_value: Variant in options_value:
 				if option_value is Dictionary:
 					var option_data: Dictionary = option_value
-					if str(option_data.get("option_id", "")) == String(option_id):
+					if option_id == &"" or str(option_data.get("option_id", "")) == String(option_id):
 						return {
 							"mission_id": str(mission_key),
 							"mission": mission_data,
