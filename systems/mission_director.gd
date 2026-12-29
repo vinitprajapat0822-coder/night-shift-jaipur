@@ -19,6 +19,7 @@ var catalog_ready: bool = false
 func _ready() -> void:
 	if load_mission_catalog():
 		_restore_progress()
+		_start_next_available_mission()
 
 
 func load_mission_catalog() -> bool:
@@ -371,7 +372,17 @@ func _complete_mission(mission_id: String) -> bool:
 	if not _persist_progress():
 		return false
 	_publish_mission_state(mission_id, &"completed")
+	_start_next_available_mission()
 	return true
+
+
+func _start_next_available_mission() -> void:
+	if not active_missions.is_empty():
+		return
+	for mission_id: StringName in get_mission_ids():
+		if can_start_mission(mission_id):
+			start_mission(mission_id)
+			return
 
 
 func _are_objectives_complete(mission_id: String) -> bool:
