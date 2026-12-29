@@ -35,11 +35,11 @@ Target the lower-end Android baseline represented by a Redmi Note 7S-class devic
 
 | Target | Required evidence | Status |
 |---|---|---|
-| CI / Python contracts | GitHub Actions run URL and validator summary | NOT RUN until workflow completes |
-| Godot import + GDScript parse | Godot 4.8 version output and successful job log | NOT RUN until workflow completes |
-| M3 Godot QA script | Headless QA output and exit code | NOT RUN until workflow completes |
+| CI / Python contracts | [GitHub Actions run #9](https://github.com/vinitprajapat0822-coder/night-shift-jaipur/actions/runs/52478429942); 63 deterministic contract checks | PASS |
+| Godot import + GDScript parse | Godot 4.8 stable; headless import; standalone check-only; 14 project-context scripts loaded with 0 parse failures | PASS |
+| M3 Godot QA script | [Run #9 log](https://github.com/vinitprajapat0822-coder/night-shift-jaipur/actions/runs/52478429942); 21 assertions passed, 0 failed | PASS |
 | PC Forward+ | GPU/driver, save slots, audio, visual and accessibility captures | NOT RUN |
 | Android Compatibility | Device/OS, APK build ID, cold-launch and round-trip evidence | NOT RUN |
 | Android APK export | Export preset/template versions and export log | NOT RUN |
 
-Do not change a row to PASS based on static inspection, CI source code, or a different renderer/device. Attach the actual run log or device evidence.
+Run #9 emitted one expected warning: RadioController blocked the deliberately unverified VNV test track. The job had no error-level failures. CI/headless results do not certify PC Forward+ gameplay, physical Android Compatibility behavior, or APK export. Do not change those device rows to PASS without their actual run log or hardware evidence.
