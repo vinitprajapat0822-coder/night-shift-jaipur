@@ -94,8 +94,8 @@ jobs:
           if not scripts:
               raise SystemExit("No GDScript files were found in the validation scope.")
 
-          autoloads = re.compile(r"\\b(?:EventBus|SaveManager|TimeWeather|RadioController)\\b")
-          dependencies = re.compile(r"""(?:preload|load)\\s*\\(\\s*["'](res://[^"']+\\.gd)["']""")
+          autoloads = re.compile(r"\b(?:EventBus|SaveManager|TimeWeather|RadioController)\b")
+          dependencies = re.compile(r"""(?:preload|load)\s*\(\s*["'](res://[^"']+\.gd)["']""")
 
           def needs_project_context(path: Path, visited: set[Path]) -> bool:
               resolved = path.resolve()
@@ -118,7 +118,7 @@ jobs:
           ]
           if not standalone:
               raise SystemExit("No autoload-independent GDScripts are available for --check-only.")
-          print("\\n".join(standalone))
+          print("\n".join(standalone))
           PY
 
           checked=0
