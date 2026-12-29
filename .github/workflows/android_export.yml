@@ -248,6 +248,7 @@ jobs:
               } >> "$GITHUB_ENV"
             elif [[ "$DEBUG_KEYSTORE_MODE" == "ephemeral" ]]; then
               command -v keytool >/dev/null
+              debug_keystore_password="$(python3 -c 'import secrets; print(secrets.token_hex(32))')"
               keytool -genkeypair -noprompt -v \
                 -keystore "$key_path" \
                 -storetype JKS \
@@ -255,16 +256,17 @@ jobs:
                 -keyalg RSA \
                 -keysize 2048 \
                 -validity 10000 \
-                -storepass android \
-                -keypass android \
+                -storepass "$debug_keystore_password" \
+                -keypass "$debug_keystore_password" \
                 -dname "CN=Android Debug,O=Android,C=US"
               test -s "$key_path"
-              keytool -list -keystore "$key_path" -storetype JKS -alias androiddebugkey -storepass android >/dev/null 2>&1
+              keytool -list -keystore "$key_path" -storetype JKS -alias androiddebugkey -storepass "$debug_keystore_password" >/dev/null 2>&1
               {
                 printf 'GODOT_ANDROID_KEYSTORE_DEBUG_PATH=%s\n' "$key_path"
                 printf 'GODOT_ANDROID_KEYSTORE_DEBUG_USER=%s\n' "androiddebugkey"
-                printf 'GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=%s\n' "android"
+                printf 'GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=%s\n' "$debug_keystore_password"
               } >> "$GITHUB_ENV"
+              unset debug_keystore_password
             else
               echo "::error::Debug keystore mode was not resolved."
               exit 1
