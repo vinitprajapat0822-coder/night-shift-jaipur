@@ -29,19 +29,17 @@ Add secrets under **Repository → Settings → Secrets and variables → Action
 | Secret | Purpose |
 |---|---|
 | `ANDROID_DEBUG_KEYSTORE_BASE64` | Base64-encoded debug signing keystore |
-| `ANDROID_DEBUG_KEYSTORE_PASSWORD` | Debug keystore password |
-| `ANDROID_DEBUG_KEY_ALIAS` | Debug key alias |
-| `ANDROID_DEBUG_KEY_PASSWORD` | Debug key password |
+| `ANDROID_DEBUG_KEYSTORE_USER` | Debug key alias |
+| `ANDROID_DEBUG_KEYSTORE_PASSWORD` | Debug key password |
 | `ANDROID_RELEASE_KEYSTORE_BASE64` | Base64-encoded release signing keystore |
-| `ANDROID_RELEASE_KEYSTORE_PASSWORD` | Release keystore password |
-| `ANDROID_RELEASE_KEY_ALIAS` | Release key alias |
-| `ANDROID_RELEASE_KEY_PASSWORD` | Release key password |
+| `ANDROID_RELEASE_KEYSTORE_USER` | Release key alias |
+| `ANDROID_RELEASE_KEYSTORE_PASSWORD` | Release key password |
 
-Debug and release keysets are separate. PR builds select the debug keyset. A `v*` tag selects the release keyset. A manual run lets the operator choose `debug` or `release`. The four secrets for the selected mode are all required; an incomplete set causes an explicit skip, not an unsigned or falsely successful APK.
+Debug and release keysets are separate. PR builds select the debug keyset. A `v*` tag selects the release keyset. A manual run lets the operator choose `debug` or `release`. All three secrets for the selected mode are required; an incomplete set causes an explicit skip, not an unsigned or falsely successful APK.
 
 To prepare a keystore secret value, base64-encode the keystore file locally and paste the resulting value into the corresponding repository secret. Never paste the binary or passwords into a tracked file. Preserve a protected backup of the release keystore: future application updates must be signed with the matching signing identity. Do not rotate or replace release signing keys without a deliberate migration/release plan.
 
-Godot reads the key paths through its documented Android export environment variables: `GODOT_ANDROID_KEYSTORE_DEBUG_PATH`, `GODOT_ANDROID_KEYSTORE_DEBUG_USER`, `GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD`, and the corresponding `GODOT_ANDROID_KEYSTORE_RELEASE_*` variables. The workflow materializes the selected keystore only in the ephemeral runner directory and does not upload it.
+Godot reads the key paths through its documented Android export environment variables: `GODOT_ANDROID_KEYSTORE_DEBUG_PATH`, `GODOT_ANDROID_KEYSTORE_DEBUG_USER`, `GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD`, and the corresponding `GODOT_ANDROID_KEYSTORE_RELEASE_PATH`, `GODOT_ANDROID_KEYSTORE_RELEASE_USER` and `GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD` variables. The workflow materializes the selected keystore only in the ephemeral runner directory and does not upload it.
 
 ## Release and merge gate
 
