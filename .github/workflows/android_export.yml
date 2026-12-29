@@ -103,36 +103,48 @@ jobs:
         run: |
           set -euo pipefail
           case "$EVENT_NAME" in
-            push) build_type="release" ;;
+            push)
+              build_type="release"
+              ;;
             workflow_dispatch)
-              case "$REQUESTED_BUILD_TYPE" in
-                debug|release) build_type="$REQUESTED_BUILD_TYPE" ;;
+              requested_build_type="$(printf '%s' "$REQUESTED_BUILD_TYPE" | tr '[:upper:]' '[:lower:]')"
+              case "$requested_build_type" in
+                debug|release) build_type="$requested_build_type" ;;
                 *) echo "::error::Unsupported build type: $REQUESTED_BUILD_TYPE"; exit 1 ;;
               esac
               ;;
-            *) build_type="debug" ;;
+            pull_request)
+              build_type="debug"
+              ;;
+            *)
+              echo "::error::Unsupported workflow event: $EVENT_NAME"
+              exit 1
+              ;;
           esac
 
-          if [[ "$build_type" == "debug" ]]; then
-            configured=true
-            for value in "$ANDROID_DEBUG_KEYSTORE_BASE64" "$ANDROID_DEBUG_KEYSTORE_USER" "$ANDROID_DEBUG_KEYSTORE_PASSWORD"; do
-              [[ -n "$value" ]] || configured=false
-            done
-          else
-            configured=true
-            for value in "$ANDROID_RELEASE_KEYSTORE_BASE64" "$ANDROID_RELEASE_KEYSTORE_USER" "$ANDROID_RELEASE_KEYSTORE_PASSWORD"; do
-              [[ -n "$value" ]] || configured=false
-            done
-          fi
-
           echo "build_type=$build_type" >> "$GITHUB_OUTPUT"
-          echo "ready=$configured" >> "$GITHUB_OUTPUT"
-          if [[ "$configured" != "true" ]]; then
-            echo "::warning::Selected $build_type signing secrets are incomplete or unavailable. APK BUILD: SKIPPED; no unsigned APK will be produced."
-          else
-            echo "Selected signing configuration is present for $build_type mode."
-          fi
 
+          if [[ "$build_type" == "debug" ]]; then
+            if [[ -n "$ANDROID_DEBUG_KEYSTORE_BASE64" && -n "$ANDROID_DEBUG_KEYSTORE_USER" && -n "$ANDROID_DEBUG_KEYSTORE_PASSWORD" ]]; then
+              debug_keystore_mode="secrets"
+              echo "All three configured Debug signing secrets are present; using them unchanged."
+            else
+              debug_keystore_mode="ephemeral"
+              echo "::notice::A complete Debug signing-secret trio is unavailable; an ephemeral runner-only Debug keystore will be generated."
+            fi
+            echo "debug_keystore_mode=$debug_keystore_mode" >> "$GITHUB_OUTPUT"
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "debug_keystore_mode=none" >> "$GITHUB_OUTPUT"
+            if [[ -n "$ANDROID_RELEASE_KEYSTORE_BASE64" && -n "$ANDROID_RELEASE_KEYSTORE_USER" && -n "$ANDROID_RELEASE_KEYSTORE_PASSWORD" ]]; then
+              echo "ready=true" >> "$GITHUB_OUTPUT"
+              echo "All three required Release signing secrets are present."
+            else
+              echo "ready=false" >> "$GITHUB_OUTPUT"
+              echo "::error::Release builds require ANDROID_RELEASE_KEYSTORE_BASE64, ANDROID_RELEASE_KEYSTORE_USER, and ANDROID_RELEASE_KEYSTORE_PASSWORD. No fallback key is permitted."
+              exit 1
+            fi
+          fi
       - name: Download and install matching Godot 4.8 Android export templates
         id: templates
         if: steps.godot.outputs.available == 'true' && steps.signing.outputs.ready == 'true'
@@ -213,6 +225,7 @@ jobs:
         shell: bash
         env:
           BUILD_TYPE: ${{ steps.signing.outputs.build_type }}
+          DEBUG_KEYSTORE_MODE: ${{ steps.signing.outputs.debug_keystore_mode }}
           ANDROID_DEBUG_KEYSTORE_BASE64: ${{ secrets.ANDROID_DEBUG_KEYSTORE_BASE64 }}
           ANDROID_DEBUG_KEYSTORE_USER: ${{ secrets.ANDROID_DEBUG_KEYSTORE_USER }}
           ANDROID_DEBUG_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_DEBUG_KEYSTORE_PASSWORD }}
@@ -225,14 +238,37 @@ jobs:
           key_path="$RUNNER_TEMP/night-shift-jaipur-$BUILD_TYPE.keystore"
 
           if [[ "$BUILD_TYPE" == "debug" ]]; then
-            printf '%s' "$ANDROID_DEBUG_KEYSTORE_BASE64" | base64 --decode > "$key_path"
-            test -s "$key_path"
-            {
-              printf 'GODOT_ANDROID_KEYSTORE_DEBUG_PATH=%s\n' "$key_path"
-              printf 'GODOT_ANDROID_KEYSTORE_DEBUG_USER=%s\n' "$ANDROID_DEBUG_KEYSTORE_USER"
-              printf 'GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=%s\n' "$ANDROID_DEBUG_KEYSTORE_PASSWORD"
-            } >> "$GITHUB_ENV"
-          else
+            if [[ "$DEBUG_KEYSTORE_MODE" == "secrets" ]]; then
+              printf '%s' "$ANDROID_DEBUG_KEYSTORE_BASE64" | base64 --decode > "$key_path"
+              test -s "$key_path"
+              {
+                printf 'GODOT_ANDROID_KEYSTORE_DEBUG_PATH=%s\n' "$key_path"
+                printf 'GODOT_ANDROID_KEYSTORE_DEBUG_USER=%s\n' "$ANDROID_DEBUG_KEYSTORE_USER"
+                printf 'GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=%s\n' "$ANDROID_DEBUG_KEYSTORE_PASSWORD"
+              } >> "$GITHUB_ENV"
+            elif [[ "$DEBUG_KEYSTORE_MODE" == "ephemeral" ]]; then
+              command -v keytool >/dev/null
+              keytool -genkeypair -noprompt -v \
+                -keystore "$key_path" \
+                -storetype JKS \
+                -alias androiddebugkey \
+                -keyalg RSA \
+                -keysize 2048 \
+                -validity 10000 \
+                -storepass android \
+                -keypass android \
+                -dname "CN=Android Debug,O=Android,C=US"
+              test -s "$key_path"
+              keytool -list -keystore "$key_path" -storetype JKS -alias androiddebugkey -storepass android >/dev/null 2>&1
+              {
+                printf 'GODOT_ANDROID_KEYSTORE_DEBUG_PATH=%s\n' "$key_path"
+                printf 'GODOT_ANDROID_KEYSTORE_DEBUG_USER=%s\n' "androiddebugkey"
+                printf 'GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=%s\n' "android"
+              } >> "$GITHUB_ENV"
+            else
+              echo "::error::Debug keystore mode was not resolved."
+              exit 1
+            fi          else
             printf '%s' "$ANDROID_RELEASE_KEYSTORE_BASE64" | base64 --decode > "$key_path"
             test -s "$key_path"
             {
@@ -315,6 +351,7 @@ jobs:
           GODOT_AVAILABLE: ${{ steps.godot.outputs.available }}
           SIGNING_READY: ${{ steps.signing.outputs.ready }}
           BUILD_TYPE: ${{ steps.signing.outputs.build_type }}
+          DEBUG_KEYSTORE_MODE: ${{ steps.signing.outputs.debug_keystore_mode }}
           TEMPLATES_AVAILABLE: ${{ steps.templates.outputs.available }}
           EXPORT_OUTCOME: ${{ steps.export_apk.outcome }}
           RELEASE_OUTCOME: ${{ steps.publish_release.outcome }}
@@ -325,7 +362,11 @@ jobs:
             if [[ "$GODOT_AVAILABLE" != "true" ]]; then
               echo "**APK BUILD: SKIPPED** — Godot 4.8 stable editor unavailable; no export was attempted."
             elif [[ "$SIGNING_READY" != "true" ]]; then
-              echo "**APK BUILD: SKIPPED** — selected $BUILD_TYPE signing secrets are not fully configured; no unsigned APK was produced."
+              if [[ "$BUILD_TYPE" == "release" ]]; then
+                echo "**APK BUILD: FAILED** — Release mode requires all three ANDROID_RELEASE_KEYSTORE_* secrets; no APK was produced."
+              else
+                echo "**APK BUILD: FAILED** — Debug signing configuration was not resolved; no APK was produced."
+              fi
             elif [[ "$TEMPLATES_AVAILABLE" != "true" ]]; then
               echo "**APK BUILD: SKIPPED** — matching Godot 4.8 Android export templates are unavailable."
             elif [[ "$EXPORT_OUTCOME" == "success" ]]; then
