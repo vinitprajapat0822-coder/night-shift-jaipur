@@ -323,6 +323,7 @@ def verify_scene_contracts() -> None:
                 f"{path.relative_to(ROOT)}: missing ext_resource {resource_path}",
             )
 
+
 def verify_export_preset_contracts() -> None:
     relative = "export_presets.cfg"
     source = read_text(ROOT / relative)
@@ -406,7 +407,27 @@ def verify_export_preset_contracts() -> None:
 
     project = read_text(ROOT / "project.godot")
     desktop_renderer = re.search(
-        r'^renderer/rendering_method="([^"]+)"    parsed = verify_all_json()
+        r'^renderer/rendering_method="([^"]+)"$',
+        project,
+        re.MULTILINE,
+    )
+    mobile_renderer = re.search(
+        r'^renderer/rendering_method\.mobile="([^"]+)"$',
+        project,
+        re.MULTILINE,
+    )
+    check(
+        desktop_renderer is not None and desktop_renderer.group(1) == "forward_plus",
+        "Desktop export must retain the Forward+ project renderer",
+    )
+    check(
+        mobile_renderer is not None and mobile_renderer.group(1) == "gl_compatibility",
+        "Android export must retain the Compatibility mobile renderer",
+    )
+
+
+def main() -> int:
+    parsed = verify_all_json()
     verify_mission_contracts(parsed)
     verify_npc_schedule(parsed)
     verify_radio_contracts(parsed)
@@ -421,66 +442,7 @@ def verify_export_preset_contracts() -> None:
             print(f"::error::{issue}")
         return 1
 
-    print(f"[M4 CONTRACTS] PASS: {checks} deterministic checks; all data JSON, missions, NPC, VNV, autoload, scene and resource contracts hold.")
-    return 0
-
-
-if __name__ == "__main__":
-    sys.exit(main())
-,
-        project,
-        re.MULTILINE,
-    )
-    mobile_renderer = re.search(
-        r'^renderer/rendering_method\.mobile="([^"]+)"    parsed = verify_all_json()
-    verify_mission_contracts(parsed)
-    verify_npc_schedule(parsed)
-    verify_radio_contracts(parsed)
-    verify_project_autoloads()
-    verify_markers_and_resource_paths()
-    verify_scene_contracts()
-
-    if errors:
-        print(f"[M4 CONTRACTS] FAIL: {len(errors)} error(s) across {checks} checks.")
-        for issue in errors:
-            print(f"::error::{issue}")
-        return 1
-
-    print(f"[M4 CONTRACTS] PASS: {checks} deterministic checks; all data JSON, missions, NPC, VNV, autoload, scene and resource contracts hold.")
-    return 0
-
-
-if __name__ == "__main__":
-    sys.exit(main())
-,
-        project,
-        re.MULTILINE,
-    )
-    check(
-        desktop_renderer is not None and desktop_renderer.group(1) == "forward_plus",
-        "Desktop export must retain the Forward+ project renderer",
-    )
-    check(
-        mobile_renderer is not None and mobile_renderer.group(1) == "gl_compatibility",
-        "Android export must retain the Compatibility mobile renderer",
-    )
-
-def main() -> int:
-    parsed = verify_all_json()
-    verify_mission_contracts(parsed)
-    verify_npc_schedule(parsed)
-    verify_radio_contracts(parsed)
-    verify_project_autoloads()
-    verify_markers_and_resource_paths()
-    verify_scene_contracts()
-
-    if errors:
-        print(f"[M4 CONTRACTS] FAIL: {len(errors)} error(s) across {checks} checks.")
-        for issue in errors:
-            print(f"::error::{issue}")
-        return 1
-
-    print(f"[M4 CONTRACTS] PASS: {checks} deterministic checks; all data JSON, missions, NPC, VNV, autoload, scene and resource contracts hold.")
+    print(f"[M4 CONTRACTS] PASS: {checks} deterministic checks; all data JSON, missions, NPC, VNV, autoload, scene, resource and export-preset contracts hold.")
     return 0
 
 
