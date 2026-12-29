@@ -178,7 +178,7 @@ func mark_objective_complete(mission_id: StringName, objective_id: String) -> bo
 func apply_choice(choice_id: StringName, option_id: StringName) -> bool:
 	if choice_id == &"" or option_id == &"":
 		return false
-	var lookup: Dictionary = _find_choice(choice_id)
+	var lookup: Dictionary = _find_choice(choice_id, option_id)
 	if lookup.is_empty():
 		return false
 
@@ -270,7 +270,7 @@ static func build_persistence_payload(
 	}
 
 
-func _find_choice(choice_id: StringName) -> Dictionary:
+func _find_choice(choice_id: StringName, option_id: StringName = &"") -> Dictionary:
 	for mission_key: Variant in mission_definitions.keys():
 		var mission_data: Dictionary = mission_definitions[str(mission_key)]
 		var choices_value: Variant = mission_data.get("persistent_choices", [])
