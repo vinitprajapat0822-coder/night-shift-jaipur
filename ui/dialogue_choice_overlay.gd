@@ -40,7 +40,7 @@ func present_dialogue(
 	_speaker_label.text = speaker_name
 	_speaker_label.add_theme_color_override("font_color", _speaker_color(speaker_id, speaker_color_id))
 	_subtitle_label.text = dialogue_text
-	_subtitle_label.visible = not dialogue_text.is_empty()
+	_subtitle_label.visible = not dialogue_text.is_empty() and SaveManager.get_accessibility("subtitles_enabled")
 	_prompt_label.text = ""
 	_prompt_label.visible = false
 	_root_control.visible = true
