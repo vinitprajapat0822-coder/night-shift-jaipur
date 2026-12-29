@@ -6,7 +6,7 @@ const MISSION_DIRECTORY: String = "res://data/missions"
 const NPC_MODEL_PATH: String = "res://data/npcs/npc_state_model.json"
 const RADIO_MANIFEST_PATH: String = "res://data/radio/vnv_manifest.json"
 const RADIO_SCRIPT_PATH: String = "res://systems/radio_integration.gd"
-const MISSION_DIRECTOR_SCRIPT = preload("res://systems/mission_director.gd")
+const MISSION_DIRECTOR_SCRIPT: Script = preload("res://systems/mission_director.gd")
 
 var _passed_checks: int = 0
 var _failed_checks: int = 0
