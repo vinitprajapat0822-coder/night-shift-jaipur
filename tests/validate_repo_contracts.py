@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import configparser
 import json
 import re
 import sys
@@ -321,6 +322,148 @@ def verify_scene_contracts() -> None:
                 target.exists(),
                 f"{path.relative_to(ROOT)}: missing ext_resource {resource_path}",
             )
+
+def verify_export_preset_contracts() -> None:
+    relative = "export_presets.cfg"
+    source = read_text(ROOT / relative)
+    parser = configparser.ConfigParser(interpolation=None, strict=True)
+    try:
+        parser.read_string(source)
+    except configparser.Error as exc:
+        errors.append(f"{relative}: invalid Godot export preset configuration ({exc})")
+        return
+
+    def value(section: str, key: str) -> str | None:
+        if not parser.has_section(section) or not parser.has_option(section, key):
+            return None
+        return parser.get(section, key).strip().strip('"')
+
+    check(
+        set(parser.sections()) == {"preset.0", "preset.0.options", "preset.1", "preset.1.options"},
+        f"{relative}: exactly two complete export presets are required",
+    )
+
+    android = "preset.0"
+    android_options = "preset.0.options"
+    check(value(android, "name") == "Android (Compatibility)", "Android export preset name must be Android (Compatibility)")
+    check(value(android, "platform") == "Android", "Android export preset platform must be Android")
+    check(
+        value(android, "export_path") == "build/android/NIGHT_SHIFT_JAIPUR.apk",
+        "Android export preset must target the documented APK path",
+    )
+    check(
+        value(android_options, "package/unique_name") == "com.vinitnightvibes.nightshiftjaipur",
+        "Android package ID must remain com.vinitnightvibes.nightshiftjaipur",
+    )
+    check(
+        value(android_options, "architectures/arm64-v8a") == "true"
+        and value(android_options, "architectures/armeabi-v7a") == "true",
+        "Android export must enable both ARM64-v8a and armeabi-v7a",
+    )
+    check(
+        value(android_options, "architectures/x86") == "false"
+        and value(android_options, "architectures/x86_64") == "false",
+        "Android export must not enable unsupported x86 architectures",
+    )
+    check(
+        value(android_options, "gradle_build/use_gradle_build") == "false",
+        "Android export must use the Godot prebuilt APK templates",
+    )
+    check(
+        value(android_options, "package/signed") == "true",
+        "Android export preset must require signed APK output",
+    )
+    check(
+        value(android_options, "keystore/debug") == ""
+        and value(android_options, "keystore/release") == ""
+        and value(android_options, "keystore/debug_user") == ""
+        and value(android_options, "keystore/release_user") == ""
+        and value(android_options, "keystore/debug_password") == ""
+        and value(android_options, "keystore/release_password") == "",
+        "Android export preset must not contain checked-in signing credentials",
+    )
+    check(
+        value(android_options, "gradle_build/min_sdk") == "24"
+        and value(android_options, "gradle_build/target_sdk") == "36",
+        "Android export SDK bounds must match the M5 baseline",
+    )
+
+    desktop = "preset.1"
+    desktop_options = "preset.1.options"
+    check(
+        value(desktop, "name") == "Desktop Linux/X11 (Forward+)"
+        and value(desktop, "platform") == "Linux/X11",
+        "Desktop export preset must be Linux/X11 Forward+",
+    )
+    check(
+        value(desktop, "export_path") == "build/desktop/NIGHT_SHIFT_JAIPUR.x86_64",
+        "Desktop export preset must target the x86_64 build path",
+    )
+    check(
+        value(desktop_options, "binary_format/architecture") == "x86_64",
+        "Desktop export architecture must be x86_64",
+    )
+
+    project = read_text(ROOT / "project.godot")
+    desktop_renderer = re.search(
+        r'^renderer/rendering_method="([^"]+)"    parsed = verify_all_json()
+    verify_mission_contracts(parsed)
+    verify_npc_schedule(parsed)
+    verify_radio_contracts(parsed)
+    verify_project_autoloads()
+    verify_markers_and_resource_paths()
+    verify_scene_contracts()
+    verify_export_preset_contracts()
+
+    if errors:
+        print(f"[M4 CONTRACTS] FAIL: {len(errors)} error(s) across {checks} checks.")
+        for issue in errors:
+            print(f"::error::{issue}")
+        return 1
+
+    print(f"[M4 CONTRACTS] PASS: {checks} deterministic checks; all data JSON, missions, NPC, VNV, autoload, scene and resource contracts hold.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
+,
+        project,
+        re.MULTILINE,
+    )
+    mobile_renderer = re.search(
+        r'^renderer/rendering_method\.mobile="([^"]+)"    parsed = verify_all_json()
+    verify_mission_contracts(parsed)
+    verify_npc_schedule(parsed)
+    verify_radio_contracts(parsed)
+    verify_project_autoloads()
+    verify_markers_and_resource_paths()
+    verify_scene_contracts()
+
+    if errors:
+        print(f"[M4 CONTRACTS] FAIL: {len(errors)} error(s) across {checks} checks.")
+        for issue in errors:
+            print(f"::error::{issue}")
+        return 1
+
+    print(f"[M4 CONTRACTS] PASS: {checks} deterministic checks; all data JSON, missions, NPC, VNV, autoload, scene and resource contracts hold.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
+,
+        project,
+        re.MULTILINE,
+    )
+    check(
+        desktop_renderer is not None and desktop_renderer.group(1) == "forward_plus",
+        "Desktop export must retain the Forward+ project renderer",
+    )
+    check(
+        mobile_renderer is not None and mobile_renderer.group(1) == "gl_compatibility",
+        "Android export must retain the Compatibility mobile renderer",
+    )
 
 def main() -> int:
     parsed = verify_all_json()
