@@ -24,12 +24,12 @@ MISSION_FILES = {
 }
 RESOURCE_PREFIX = "res:" + "/" + "/"
 RESOURCE_RE = re.compile(re.escape(RESOURCE_PREFIX) + r"([A-Za-z0-9_./-]+)")
-EXT_RESOURCE_RE = re.compile(r"^\\[ext_resource\\b[^\\]]*?\\bpath\\s*=\\s*\"([^\"]+)\"", re.MULTILINE)
-LOAD_STEPS_RE = re.compile(r"^load_steps\\s*=\\s*(\\d+)\\s*$", re.MULTILINE)
+EXT_RESOURCE_RE = re.compile(r"^\[ext_resource\b[^\]]*?\bpath\s*=\s*\"([^\"]+)\"", re.MULTILINE)
+LOAD_STEPS_RE = re.compile(r"^load_steps\s*=\s*(\d+)\s*$", re.MULTILINE)
 AUTOLOAD_RE = re.compile(r"^([A-Za-z][A-Za-z0-9_]*)=\"([^\"]+)\"$", re.MULTILINE)
-CLOCK_RE = re.compile(r"^(?:[01]\\d|2[0-3]):[0-5]\\d$")
+CLOCK_RE = re.compile(r"^(?:[01]\d|2[0-3]):[0-5]\d$")
 MARKERS = ("TO" + "DO", "FIX" + "ME", "HA" + "CK", "PLACE" + "HOLDER")
-MARKER_RE = re.compile(r"\\b(?:" + "|".join(MARKERS) + r")\\b", re.IGNORECASE)
+MARKER_RE = re.compile(r"\b(?:" + "|".join(MARKERS) + r")\b", re.IGNORECASE)
 
 errors: list[str] = []
 checks = 0
@@ -223,14 +223,14 @@ def verify_radio_contracts(parsed: dict[str, Any]) -> None:
 def verify_project_autoloads() -> None:
     project_path = ROOT / "project.godot"
     project = read_text(project_path)
-    autoload_section = re.search(r"^\\[autoload\\]\\s*$([\\s\\S]*?)(?=^\\[|\\Z)", project, re.MULTILINE)
+    autoload_section = re.search(r"^\[autoload\]\s*$([\s\S]*?)(?=^\[|\Z)", project, re.MULTILINE)
     check(autoload_section is not None, "project.godot must contain an [autoload] section")
     if autoload_section is None:
         return
     actual = dict(AUTOLOAD_RE.findall(autoload_section.group(1)))
     check(actual == EXPECTED_AUTOLOADS, "M0 autoload names and res:// signatures must remain unchanged")
     mobile_renderer = re.search(
-        r'^renderer/rendering_method\\.mobile="([^"]+)"$',
+        r'^renderer/rendering_method\.mobile="([^"]+)"$',
         project,
         re.MULTILINE,
     )
@@ -257,7 +257,7 @@ def verify_markers_and_resource_paths() -> None:
         except (OSError, UnicodeError):
             continue
         for match in MARKER_RE.finditer(source):
-            line = source.count("\\n", 0, match.start()) + 1
+            line = source.count("\n", 0, match.start()) + 1
             errors.append(
                 f"{path.relative_to(ROOT)}:{line}: prohibited marker token {match.group(0)!r}"
             )
@@ -285,8 +285,8 @@ def verify_scene_contracts() -> None:
     for path in scene_paths:
         source = read_text(path)
         expected_steps = (
-            len(re.findall(r"^\\[ext_resource\\b", source, re.MULTILINE))
-            + len(re.findall(r"^\\[sub_resource\\b", source, re.MULTILINE))
+            len(re.findall(r"^\[ext_resource\b", source, re.MULTILINE))
+            + len(re.findall(r"^\[sub_resource\b", source, re.MULTILINE))
             + 1
         )
         found = LOAD_STEPS_RE.search(source)
