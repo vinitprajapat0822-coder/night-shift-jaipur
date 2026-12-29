@@ -1,0 +1,298 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://ui/phone_os.gd" id="1_phone_script"]
+[ext_resource type="Script" path="res://systems/radio_integration.gd" id="2_radio_script"]
+
+[node name="PhoneOS" type="CanvasLayer"]
+script = ExtResource("1_phone_script")
+layer = 30
+
+[node name="RadioIntegration" type="Node" parent="."]
+script = ExtResource("2_radio_script")
+
+[node name="ScreenRoot" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 1
+
+[node name="PhoneToggle" type="Button" parent="ScreenRoot"]
+custom_minimum_size = Vector2(104, 48)
+layout_mode = 0
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -128.0
+offset_top = -76.0
+offset_right = -24.0
+offset_bottom = -28.0
+text = "फोन  •  P"
+theme_override_font_sizes/font_size = 17
+
+[node name="PhoneFrame" type="PanelContainer" parent="ScreenRoot"]
+visible = false
+layout_mode = 0
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -230.0
+offset_top = -380.0
+offset_right = 230.0
+offset_bottom = 380.0
+
+[node name="PhoneContent" type="VBoxContainer" parent="ScreenRoot/PhoneFrame"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="PhoneHeader" type="HBoxContainer" parent="ScreenRoot/PhoneFrame/PhoneContent"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="PhoneTitle" type="Label" parent="ScreenRoot/PhoneFrame/PhoneContent/PhoneHeader"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "NIGHT SHIFT  •  फोन"
+theme_override_font_sizes/font_size = 19
+
+[node name="ClockLabel" type="Label" parent="ScreenRoot/PhoneFrame/PhoneContent/PhoneHeader"]
+layout_mode = 2
+text = "22:00 IST"
+theme_override_font_sizes/font_size = 14
+
+[node name="CloseButton" type="Button" parent="ScreenRoot/PhoneFrame/PhoneContent/PhoneHeader"]
+custom_minimum_size = Vector2(64, 38)
+layout_mode = 2
+text = "बंद"
+
+[node name="PhoneTabs" type="TabContainer" parent="ScreenRoot/PhoneFrame/PhoneContent"]
+custom_minimum_size = Vector2(0, 660)
+layout_mode = 2
+size_flags_vertical = 3
+tabs_visible = true
+
+[node name="CallsPage" type="ScrollContainer" parent="ScreenRoot/PhoneFrame/PhoneContent/PhoneTabs"]
+layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="CallsContent" type="VBoxContainer" parent="ScreenRoot/PhoneFrame/PhoneContent/PhoneTabs/CallsPage"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="CallsHeading" type="Label" parent="ScreenRoot/PhoneFrame/PhoneContent/PhoneTabs/CallsPage/CallsContent"]
+layout_mode = 2
+text = "कॉल्स  •  स्थानीय संपर्क"
+theme_override_font_sizes/font_size = 18
+
+[node name="CallIraButton" type="Button" parent="ScreenRoot/PhoneFrame/PhoneContent/PhoneTabs/CallsPage/CallsContent"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+text = "इरा सोलंकी को कॉल करें"
+
+[node name="CallKabirButton" type="Button" parent="ScreenRoot/PhoneFrame/PhoneContent/PhoneTabs/CallsPage/CallsContent"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+text = "कबीर को कॉल करें"
+
+[node name="CallsStatus" type="Label" parent="ScreenRoot/PhoneFrame/PhoneContent/PhoneTabs/CallsPage/CallsContent"]
+custom_minimum_size = Vector2(0, 160)
+layout_mode = 2
+text = "इन-गेम कॉल लॉग"
+autowrap_mode = 3
+
+[node name="MessagesPage" type="ScrollContainer" parent="ScreenRoot/PhoneFrame/PhoneContent/PhoneTabs"]
+layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="MessagesContent" type="VBoxContainer" parent="ScreenRoot/PhoneFrame/PhoneContent/PhoneTabs/MessagesPage"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="MessagesHeading" type="Label" parent="ScreenRoot/PhoneFrame/PhoneContent/PhoneTabs/MessagesPage/MessagesContent"]
+layout_mode = 2
+text = "संदेश  •  इन-गेम मैसेजिंग"
+theme_override_font_sizes/font_size = 18
+
+[node name="MessageContact" type="OptionButton" parent="ScreenRoot/PhoneFrame/PhoneContent/PhoneTabs/MessagesPage/MessagesContent"]
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+
+[node name="MessageInput" type="TextEdit" parent="ScreenRoot/PhoneFrame/PhoneContent/PhoneTabs/MessagesPage/MessagesContent"]
+custom_minimum_size = Vector2(0, 112)
+layout_mode = 2
+placeholder_text = "संदेश लिखें…"
+wrap_mode = 1
+
+[node name="SendMessageButton" type="Button" parent="ScreenRoot/PhoneFrame/PhoneContent/PhoneTabs/MessagesPage/MessagesContent"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+text = "संदेश भेजें"
+
+[node name="MessageLog" type="ItemList" parent="ScreenRoot/PhoneFrame/PhoneContent/PhoneTabs/MessagesPage/MessagesContent"]
+custom_minimum_size = Vector2(0, 220)
+layout_mode = 2
+allow_reselect = true
+
+[node name="MapPage" type="ScrollContainer" parent="ScreenRoot/PhoneFrame/PhoneContent/PhoneTabs"]
+layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="MapContent" type="VBoxContainer" parent="ScreenRoot/PhoneFrame/PhoneContent/PhoneTabs/MapPage"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="MapHeading" type="Label" parent="ScreenRoot/PhoneFrame/PhoneContent/PhoneTabs/MapPage/MapContent"]
+layout_mode = 2
+text = "जयपुर जिला मैप"
+theme_override_font_sizes/font_size = 18
+
+[node name="MapSummary" type="Label" parent="ScreenRoot/PhoneFrame/PhoneContent/PhoneTabs/MapPage/MapContent"]
+custom_minimum_size = Vector2(0, 280)
+layout_mode = 2
+text = "स्थानीय जिला: 500 × 500 मीटर"
+autowrap_mode = 3
+
+[node name="FinancePage" type="ScrollContainer" parent="ScreenRoot/PhoneFrame/PhoneContent/PhoneTabs"]
+layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="FinanceContent" type="VBoxContainer" parent="ScreenRoot/PhoneFrame/PhoneContent/PhoneTabs/FinancePage"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="FinanceHeading" type="Label" parent="ScreenRoot/PhoneFrame/PhoneContent/PhoneTabs/FinancePage/FinanceContent"]
+layout_mode = 2
+text = "वित्त  •  EMI कैलकुलेटर"
+theme_override_font_sizes/font_size = 18
+
+[node name="VehicleOption" type="OptionButton" parent="ScreenRoot/PhoneFrame/PhoneContent/PhoneTabs/FinancePage/FinanceContent"]
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+
+[node name="PrincipalCaption" type="Label" parent="ScreenRoot/PhoneFrame/PhoneContent/PhoneTabs/FinancePage/FinanceContent"]
+layout_mode = 2
+text = "मूल राशि (₹)"
+
+[node name="PrincipalInput" type="SpinBox" parent="ScreenRoot/PhoneFrame/PhoneContent/PhoneTabs/FinancePage/FinanceContent"]
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+min_value = 1000.0
+max_value = 500000.0
+step = 500.0
+value = 60000.0
+
+[node name="InterestCaption" type="Label" parent="ScreenRoot/PhoneFrame/PhoneContent/PhoneTabs/FinancePage/FinanceContent"]
+layout_mode = 2
+text = "वार्षिक ब्याज (%)"
+
+[node name="InterestInput" type="SpinBox" parent="ScreenRoot/PhoneFrame/PhoneContent/PhoneTabs/FinancePage/FinanceContent"]
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+min_value = 0.0
+max_value = 30.0
+step = 0.1
+value = 9.0
+
+[node name="MonthsCaption" type="Label" parent="ScreenRoot/PhoneFrame/PhoneContent/PhoneTabs/FinancePage/FinanceContent"]
+layout_mode = 2
+text = "अवधि (महीने)"
+
+[node name="MonthsInput" type="SpinBox" parent="ScreenRoot/PhoneFrame/PhoneContent/PhoneTabs/FinancePage/FinanceContent"]
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+min_value = 1.0
+max_value = 72.0
+step = 1.0
+value = 12.0
+
+[node name="CalculateEmiButton" type="Button" parent="ScreenRoot/PhoneFrame/PhoneContent/PhoneTabs/FinancePage/FinanceContent"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+text = "EMI निकालें"
+
+[node name="EmiResult" type="Label" parent="ScreenRoot/PhoneFrame/PhoneContent/PhoneTabs/FinancePage/FinanceContent"]
+custom_minimum_size = Vector2(0, 360)
+layout_mode = 2
+text = "मासिक EMI और कुल लागत यहाँ दिखेगी।"
+autowrap_mode = 3
+
+[node name="SaveEmiButton" type="Button" parent="ScreenRoot/PhoneFrame/PhoneContent/PhoneTabs/FinancePage/FinanceContent"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+text = "मासिक किस्त गेम खाते में सेव करें"
+
+[node name="FinanceDisclosure" type="Label" parent="ScreenRoot/PhoneFrame/PhoneContent/PhoneTabs/FinancePage/FinanceContent"]
+layout_mode = 2
+text = "केवल काल्पनिक गेम सिमुलेशन। कोई वास्तविक भुगतान नहीं।"
+autowrap_mode = 3
+
+[node name="BusinessPage" type="ScrollContainer" parent="ScreenRoot/PhoneFrame/PhoneContent/PhoneTabs"]
+layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="BusinessContent" type="VBoxContainer" parent="ScreenRoot/PhoneFrame/PhoneContent/PhoneTabs/BusinessPage"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="BusinessHeading" type="Label" parent="ScreenRoot/PhoneFrame/PhoneContent/PhoneTabs/BusinessPage/BusinessContent"]
+layout_mode = 2
+text = "व्यवसाय स्थिति"
+theme_override_font_sizes/font_size = 18
+
+[node name="BusinessStatus" type="Label" parent="ScreenRoot/PhoneFrame/PhoneContent/PhoneTabs/BusinessPage/BusinessContent"]
+custom_minimum_size = Vector2(0, 260)
+layout_mode = 2
+text = "स्थानीय गेम समय-सारणी लोड हो रही है।"
+autowrap_mode = 3
+
+[node name="RadioPage" type="ScrollContainer" parent="ScreenRoot/PhoneFrame/PhoneContent/PhoneTabs"]
+layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="RadioContent" type="VBoxContainer" parent="ScreenRoot/PhoneFrame/PhoneContent/PhoneTabs/RadioPage"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="RadioHeading" type="Label" parent="ScreenRoot/PhoneFrame/PhoneContent/PhoneTabs/RadioPage/RadioContent"]
+layout_mode = 2
+text = "Vinit Night Vibes"
+theme_override_font_sizes/font_size = 18
+
+[node name="RadioStatus" type="Label" parent="ScreenRoot/PhoneFrame/PhoneContent/PhoneTabs/RadioPage/RadioContent"]
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+text = "रेडियो स्थिति"
+autowrap_mode = 3
+
+[node name="RadioTrackList" type="ItemList" parent="ScreenRoot/PhoneFrame/PhoneContent/PhoneTabs/RadioPage/RadioContent"]
+custom_minimum_size = Vector2(0, 240)
+layout_mode = 2
+allow_reselect = true
+
+[node name="PlayTrackButton" type="Button" parent="ScreenRoot/PhoneFrame/PhoneContent/PhoneTabs/RadioPage/RadioContent"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+text = "चुना हुआ ट्रैक चलाएँ"
+
+[node name="StopRadioButton" type="Button" parent="ScreenRoot/PhoneFrame/PhoneContent/PhoneTabs/RadioPage/RadioContent"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+text = "रेडियो बंद करें"
+
+[node name="RadioVolumeCaption" type="Label" parent="ScreenRoot/PhoneFrame/PhoneContent/PhoneTabs/RadioPage/RadioContent"]
+layout_mode = 2
+text = "रेडियो वॉल्यूम"
+
+[node name="RadioVolume" type="HSlider" parent="ScreenRoot/PhoneFrame/PhoneContent/PhoneTabs/RadioPage/RadioContent"]
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+min_value = 0.0
+max_value = 1.0
+step = 0.05
+value = 0.75

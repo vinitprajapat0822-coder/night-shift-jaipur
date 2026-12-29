@@ -1,0 +1,69 @@
+; Engine configuration file.
+; NIGHT SHIFT: JAIPUR — Franchise: Night Shift: Rajasthan — Design Version 1.1
+; Godot Engine 4.8 stable.
+config_version=5
+
+[application]
+config/name="NIGHT SHIFT: JAIPUR"
+config/description="Night Shift: Rajasthan — Design Version 1.1"
+config/features=PackedStringArray("4.8")
+
+[autoload]
+EventBus="*res://systems/event_bus.gd"
+SaveManager="*res://systems/save_manager.gd"
+TimeWeather="*res://systems/time_weather.gd"
+RadioController="*res://systems/radio_controller.gd"
+
+[debug]
+gdscript/warnings/untyped_declaration=2
+gdscript/warnings/inferred_declaration=2
+
+[display]
+window/size/viewport_width=1920
+window/size/viewport_height=1080
+window/size/window_width_override=1280
+window/size/window_height_override=720
+window/stretch/mode="canvas_items"
+window/handheld/orientation=1
+window/energy_saving/keep_screen_on=true
+
+[input]
+move_forward={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"physical_keycode":87), Object(InputEventKey,"physical_keycode":4194320)]
+}
+move_back={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"physical_keycode":83), Object(InputEventKey,"physical_keycode":4194322)]
+}
+move_left={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"physical_keycode":65), Object(InputEventKey,"physical_keycode":4194319)]
+}
+move_right={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"physical_keycode":68), Object(InputEventKey,"physical_keycode":4194321)]
+}
+interact={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"physical_keycode":69)]
+}
+pause_game={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"physical_keycode":4194305)]
+}
+radio_next={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"physical_keycode":78)]
+}
+
+[input_devices]
+pointing/emulate_touch_from_mouse=true
+pointing/emulate_mouse_from_touch=true
+
+[rendering]
+renderer/rendering_method="forward_plus"
+renderer/rendering_method.mobile="gl_compatibility"
+renderer/rendering_method.web="gl_compatibility"
+rendering_device/fallback_to_opengl3=true
+environment/defaults/default_clear_color=Color(0.025, 0.018, 0.035, 1)

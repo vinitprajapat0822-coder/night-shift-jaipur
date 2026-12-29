@@ -1,0 +1,168 @@
+{
+  "schema_version": 1,
+  "mission_id": "m03_missing_register",
+  "mission_type": "investigation",
+  "chapter": "Saatva Sanket — The Custody Question",
+  "title": {
+    "en": "The Missing Register",
+    "hi": "गुमशुदा रजिस्टर"
+  },
+  "summary": {
+    "en": "Tape 01 and the shift handover expose a missing register entry. Verify the record, then choose who shares responsibility for its custody.",
+    "hi": "टेप 01 और शिफ्ट हैंडओवर से रजिस्टर की एक गायब प्रविष्टि सामने आती है। रिकॉर्ड की पुष्टि करें और तय करें कि उसकी ज़िम्मेदारी साझा रूप से किसे मिलेगी।"
+  },
+  "location_id": "old_city_records_annex",
+  "prerequisites": [
+    "m02_tape_zero_one"
+  ],
+  "required_clues": [
+    "clue_tape_zero_one_label",
+    "clue_shift_handover_stamp",
+    "clue_duplicate_entry_number"
+  ],
+  "speakers": [
+    {
+      "speaker_id": "ira_solanki",
+      "display_name": {
+        "en": "Ira Solanki",
+        "hi": "इरा सोलंकी"
+      },
+      "color_id": "ira_copper"
+    },
+    {
+      "speaker_id": "meera",
+      "display_name": {
+        "en": "Meera",
+        "hi": "मीरा"
+      },
+      "color_id": "meera_teal"
+    },
+    {
+      "speaker_id": "babuji",
+      "display_name": {
+        "en": "Babuji",
+        "hi": "बाबूजी"
+      },
+      "color_id": "babuji_saffron"
+    },
+    {
+      "speaker_id": "aarav",
+      "display_name": {
+        "en": "Aarav",
+        "hi": "आरव"
+      },
+      "color_id": "aarav_blue"
+    }
+  ],
+  "opening_dialogue": [
+    {
+      "speaker_id": "ira_solanki",
+      "text": {
+        "en": "The stamp is genuine. The duplicate number is not a clerical slip.",
+        "hi": "मुहर असली है। डुप्लिकेट नंबर कोई साधारण लिखने की गलती नहीं है।"
+      }
+    },
+    {
+      "speaker_id": "meera",
+      "text": {
+        "en": "The next decision has to leave a clear trail. No one should hold the only copy.",
+        "hi": "अगला फैसला साफ़ रिकॉर्ड छोड़ेगा। किसी एक के पास अकेली प्रति नहीं रहनी चाहिए।"
+      }
+    },
+    {
+      "speaker_id": "babuji",
+      "text": {
+        "en": "A record survives when its responsibility is understood.",
+        "hi": "रिकॉर्ड तभी सुरक्षित रहता है जब उसकी ज़िम्मेदारी सबको स्पष्ट हो।"
+      }
+    },
+    {
+      "speaker_id": "aarav",
+      "text": {
+        "en": "Then make the custody rule part of the record itself.",
+        "hi": "तो अभिरक्षा का नियम भी रिकॉर्ड का हिस्सा बना दो।"
+      }
+    }
+  ],
+  "objectives": [
+    {
+      "objective_id": "m03_obj_01",
+      "label": {
+        "en": "Verify the final handover stamp",
+        "hi": "आख़िरी हैंडओवर मुहर की पुष्टि करें"
+      },
+      "completion_flag": "m03_handover_checked"
+    },
+    {
+      "objective_id": "m03_obj_02",
+      "label": {
+        "en": "Compare the duplicate entry number",
+        "hi": "डुप्लिकेट प्रविष्टि संख्या का मिलान करें"
+      },
+      "completion_flag": "m03_duplicate_compared"
+    },
+    {
+      "objective_id": "m03_obj_03",
+      "label": {
+        "en": "Resolve shared register custody",
+        "hi": "रजिस्टर की साझा अभिरक्षा तय करें"
+      },
+      "completion_flag": "m03_custody_resolved"
+    }
+  ],
+  "persistent_choices": [
+    {
+      "choice_id": "c01_register_custody",
+      "persistent": true,
+      "storage_key": "branching_choices",
+      "persistent_flag_storage_key": "canon_flags",
+      "requires_objectives": [
+        "m03_obj_01",
+        "m03_obj_02"
+      ],
+      "completes_objective": "m03_obj_03",
+      "prompt": {
+        "en": "Who should share responsibility for the register until the discrepancy is resolved?",
+        "hi": "अंतर पूरी तरह सुलझने तक रजिस्टर की ज़िम्मेदारी किसके साथ साझा की जाए?"
+      },
+      "options": [
+        {
+          "option_id": "share_ira_meera",
+          "label": {
+            "en": "Keep a jointly signed, sealed copy with Ira and Meera; preserve the original in the annex.",
+            "hi": "इरा और मीरा के पास संयुक्त हस्ताक्षर वाली सीलबंद प्रति रखें; मूल रजिस्टर रिकॉर्ड कक्ष में सुरक्षित रहे।"
+          },
+          "persistent_flag": "canon_c01_custody_shared_ira_meera",
+          "state_delta": {
+            "trust": 6,
+            "heat": -1,
+            "exposure": -2
+          },
+          "follow_up_branch": "m04_ira_meera_joint_audit"
+        },
+        {
+          "option_id": "keep_babuji_aarav",
+          "label": {
+            "en": "Place the sealed original under Babuji and Aarav's jointly logged family custody.",
+            "hi": "सीलबंद मूल रजिस्टर बाबूजी और आरव की संयुक्त दर्ज पारिवारिक अभिरक्षा में रखें।"
+          },
+          "persistent_flag": "canon_c01_custody_kept_babuji_aarav",
+          "state_delta": {
+            "trust": 3,
+            "heat": 1,
+            "exposure": -1
+          },
+          "follow_up_branch": "m04_babuji_aarav_family_record"
+        }
+      ]
+    }
+  ],
+  "completion": {
+    "required_flags": [
+      "m03_handover_checked",
+      "m03_duplicate_compared",
+      "m03_custody_resolved"
+    ],
+    "completion_flag": "canon_m03_missing_register_complete"
+  }
+}

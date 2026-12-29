@@ -1,0 +1,389 @@
+name: Android Export & Release Package
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_type:
+        description: APK signing mode
+        required: true
+        type: choice
+        options:
+          - debug
+          - release
+        default: debug
+  pull_request:
+    branches:
+      - main
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-export-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate-and-export:
+    permissions:
+      contents: write
+    name: Validate presets and conditionally package Android APK
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+
+      - name: Validate M0-M5 repository and export preset contracts
+        run: python tests/validate_repo_contracts.py
+
+      - name: Install Godot 4.8 stable editor
+        id: godot
+        shell: bash
+        run: |
+          set -euo pipefail
+          install_dir="$RUNNER_TEMP/godot-4.8"
+          archive="$RUNNER_TEMP/godot-4.8-linux.zip"
+          mkdir -p "$install_dir"
+          download_url="https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip"
+
+          if ! curl --fail --location --silent --show-error --retry 3 "$download_url" --output "$archive"; then
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Godot 4.8 stable editor could not be downloaded. Android export is SKIPPED, not passed."
+            exit 0
+          fi
+
+          if ! unzip -q "$archive" -d "$install_dir"; then
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Godot 4.8 stable editor archive could not be extracted. Android export is SKIPPED, not passed."
+            exit 0
+          fi
+
+          godot_bin="$(find "$install_dir" -maxdepth 2 -type f -name 'Godot_v4.8-stable_linux.x86_64' -print -quit)"
+          if [[ -z "$godot_bin" ]]; then
+            echo "::error::Godot 4.8 archive did not contain the expected Linux x86_64 editor."
+            exit 1
+          fi
+          chmod +x "$godot_bin"
+          version="$("$godot_bin" --headless --version 2>&1 | tail -n 1)"
+          if [[ ! "$version" =~ ^4\.8\.stable ]]; then
+            echo "::error::Expected Godot 4.8 stable, received: $version"
+            exit 1
+          fi
+
+          echo "binary=$godot_bin" >> "$GITHUB_OUTPUT"
+          echo "available=true" >> "$GITHUB_OUTPUT"
+          echo "Godot version: $version"
+
+      - name: Headless project import
+        if: steps.godot.outputs.available == 'true'
+        env:
+          GODOT_BIN: ${{ steps.godot.outputs.binary }}
+        run: "$GODOT_BIN --headless --editor --path . --import"
+
+      - name: Resolve build type and selected signing secrets
+        id: signing
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          REQUESTED_BUILD_TYPE: ${{ inputs.build_type || 'debug' }}
+          ANDROID_DEBUG_KEYSTORE_BASE64: ${{ secrets.ANDROID_DEBUG_KEYSTORE_BASE64 }}
+          ANDROID_DEBUG_KEYSTORE_USER: ${{ secrets.ANDROID_DEBUG_KEYSTORE_USER }}
+          ANDROID_DEBUG_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_DEBUG_KEYSTORE_PASSWORD }}
+          ANDROID_RELEASE_KEYSTORE_BASE64: ${{ secrets.ANDROID_RELEASE_KEYSTORE_BASE64 }}
+          ANDROID_RELEASE_KEYSTORE_USER: ${{ secrets.ANDROID_RELEASE_KEYSTORE_USER }}
+          ANDROID_RELEASE_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_RELEASE_KEYSTORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          case "$EVENT_NAME" in
+            push)
+              build_type="release"
+              ;;
+            workflow_dispatch)
+              requested_build_type="$(printf '%s' "$REQUESTED_BUILD_TYPE" | tr '[:upper:]' '[:lower:]')"
+              case "$requested_build_type" in
+                debug|release) build_type="$requested_build_type" ;;
+                *) echo "::error::Unsupported build type: $REQUESTED_BUILD_TYPE"; exit 1 ;;
+              esac
+              ;;
+            pull_request)
+              build_type="debug"
+              ;;
+            *)
+              echo "::error::Unsupported workflow event: $EVENT_NAME"
+              exit 1
+              ;;
+          esac
+
+          echo "build_type=$build_type" >> "$GITHUB_OUTPUT"
+
+          if [[ "$build_type" == "debug" ]]; then
+            if [[ -n "$ANDROID_DEBUG_KEYSTORE_BASE64" && -n "$ANDROID_DEBUG_KEYSTORE_USER" && -n "$ANDROID_DEBUG_KEYSTORE_PASSWORD" ]]; then
+              debug_keystore_mode="secrets"
+              echo "All three configured Debug signing secrets are present; using them unchanged."
+            else
+              debug_keystore_mode="ephemeral"
+              echo "::notice::A complete Debug signing-secret trio is unavailable; an ephemeral runner-only Debug keystore will be generated."
+            fi
+            echo "debug_keystore_mode=$debug_keystore_mode" >> "$GITHUB_OUTPUT"
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "debug_keystore_mode=none" >> "$GITHUB_OUTPUT"
+            if [[ -n "$ANDROID_RELEASE_KEYSTORE_BASE64" && -n "$ANDROID_RELEASE_KEYSTORE_USER" && -n "$ANDROID_RELEASE_KEYSTORE_PASSWORD" ]]; then
+              echo "ready=true" >> "$GITHUB_OUTPUT"
+              echo "All three required Release signing secrets are present."
+            else
+              echo "ready=false" >> "$GITHUB_OUTPUT"
+              echo "::error::Release builds require ANDROID_RELEASE_KEYSTORE_BASE64, ANDROID_RELEASE_KEYSTORE_USER, and ANDROID_RELEASE_KEYSTORE_PASSWORD. No fallback key is permitted."
+              exit 1
+            fi
+          fi
+      - name: Download and install matching Godot 4.8 Android export templates
+        id: templates
+        if: steps.godot.outputs.available == 'true' && steps.signing.outputs.ready == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/Godot_v4.8-stable_export_templates.tpz"
+          extract_dir="$RUNNER_TEMP/godot-4.8-templates"
+          template_url="https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_export_templates.tpz"
+
+          if ! curl --fail --location --silent --show-error --retry 3 "$template_url" --output "$archive"; then
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Matching Godot 4.8 export templates could not be downloaded. APK BUILD: SKIPPED, not passed."
+            exit 0
+          fi
+
+          mkdir -p "$extract_dir"
+          if ! unzip -q "$archive" -d "$extract_dir"; then
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Godot 4.8 export template archive could not be extracted. APK BUILD: SKIPPED, not passed."
+            exit 0
+          fi
+
+          debug_template="$(find "$extract_dir" -type f -name 'android_debug.apk' -print -quit)"
+          release_template="$(find "$extract_dir" -type f -name 'android_release.apk' -print -quit)"
+          if [[ -z "$debug_template" || -z "$release_template" || "$(dirname "$debug_template")" != "$(dirname "$release_template")" ]]; then
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::The archive does not contain both matching Android debug and release templates. APK BUILD: SKIPPED, not passed."
+            exit 0
+          fi
+
+          template_dir="$HOME/.local/share/godot/export_templates/4.8.stable"
+          mkdir -p "$template_dir"
+          cp -a "$(dirname "$debug_template")/." "$template_dir/"
+          printf '%s\n' '4.8.stable' > "$template_dir/version.txt"
+          test -s "$template_dir/android_debug.apk"
+          test -s "$template_dir/android_release.apk"
+          echo "available=true" >> "$GITHUB_OUTPUT"
+          echo "Matching Godot 4.8 stable Android export templates installed."
+
+      - name: Set up JDK 17
+        if: steps.godot.outputs.available == 'true' && steps.signing.outputs.ready == 'true' && steps.templates.outputs.available == 'true'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        if: steps.godot.outputs.available == 'true' && steps.signing.outputs.ready == 'true' && steps.templates.outputs.available == 'true'
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools'
+
+      - name: Install Godot 4.8 Android SDK components
+        if: steps.godot.outputs.available == 'true' && steps.signing.outputs.ready == 'true' && steps.templates.outputs.available == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          sdkmanager --install \
+            "platform-tools" \
+            "build-tools;36.1.0" \
+            "platforms;android-36" \
+            "ndk;29.0.14206865" \
+            "cmake;3.22.1"
+
+          settings_dir="$HOME/.config/godot"
+          mkdir -p "$settings_dir"
+          cat > "$settings_dir/editor_settings-4.tres" <<EOF
+          [gd_resource type="EditorSettings" format=3]
+
+          [resource]
+          export/android/android_sdk_path = "$ANDROID_HOME"
+          export/android/java_sdk_path = "$JAVA_HOME"
+          EOF
+
+      - name: Materialize selected signing key in ephemeral runner storage
+        if: steps.godot.outputs.available == 'true' && steps.signing.outputs.ready == 'true' && steps.templates.outputs.available == 'true'
+        shell: bash
+        env:
+          BUILD_TYPE: ${{ steps.signing.outputs.build_type }}
+          DEBUG_KEYSTORE_MODE: ${{ steps.signing.outputs.debug_keystore_mode }}
+          ANDROID_DEBUG_KEYSTORE_BASE64: ${{ secrets.ANDROID_DEBUG_KEYSTORE_BASE64 }}
+          ANDROID_DEBUG_KEYSTORE_USER: ${{ secrets.ANDROID_DEBUG_KEYSTORE_USER }}
+          ANDROID_DEBUG_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_DEBUG_KEYSTORE_PASSWORD }}
+          ANDROID_RELEASE_KEYSTORE_BASE64: ${{ secrets.ANDROID_RELEASE_KEYSTORE_BASE64 }}
+          ANDROID_RELEASE_KEYSTORE_USER: ${{ secrets.ANDROID_RELEASE_KEYSTORE_USER }}
+          ANDROID_RELEASE_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_RELEASE_KEYSTORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          umask 077
+          key_path="$RUNNER_TEMP/night-shift-jaipur-$BUILD_TYPE.keystore"
+
+          if [[ "$BUILD_TYPE" == "debug" ]]; then
+            if [[ "$DEBUG_KEYSTORE_MODE" == "secrets" ]]; then
+              printf '%s' "$ANDROID_DEBUG_KEYSTORE_BASE64" | base64 --decode > "$key_path"
+              test -s "$key_path"
+              {
+                printf 'GODOT_ANDROID_KEYSTORE_DEBUG_PATH=%s\n' "$key_path"
+                printf 'GODOT_ANDROID_KEYSTORE_DEBUG_USER=%s\n' "$ANDROID_DEBUG_KEYSTORE_USER"
+                printf 'GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=%s\n' "$ANDROID_DEBUG_KEYSTORE_PASSWORD"
+              } >> "$GITHUB_ENV"
+            elif [[ "$DEBUG_KEYSTORE_MODE" == "ephemeral" ]]; then
+              command -v keytool >/dev/null
+              debug_keystore_password="$(python3 -c 'import secrets; print(secrets.token_hex(32))')"
+              keytool -genkeypair -noprompt -v \
+                -keystore "$key_path" \
+                -storetype JKS \
+                -alias androiddebugkey \
+                -keyalg RSA \
+                -keysize 2048 \
+                -validity 10000 \
+                -storepass "$debug_keystore_password" \
+                -keypass "$debug_keystore_password" \
+                -dname "CN=Android Debug,O=Android,C=US"
+              test -s "$key_path"
+              keytool -list -keystore "$key_path" -storetype JKS -alias androiddebugkey -storepass "$debug_keystore_password" >/dev/null 2>&1
+              {
+                printf 'GODOT_ANDROID_KEYSTORE_DEBUG_PATH=%s\n' "$key_path"
+                printf 'GODOT_ANDROID_KEYSTORE_DEBUG_USER=%s\n' "androiddebugkey"
+                printf 'GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=%s\n' "$debug_keystore_password"
+              } >> "$GITHUB_ENV"
+              unset debug_keystore_password
+            else
+              echo "::error::Debug keystore mode was not resolved."
+              exit 1
+            fi
+          else
+            printf '%s' "$ANDROID_RELEASE_KEYSTORE_BASE64" | base64 --decode > "$key_path"
+            test -s "$key_path"
+            {
+              printf 'GODOT_ANDROID_KEYSTORE_RELEASE_PATH=%s\n' "$key_path"
+              printf 'GODOT_ANDROID_KEYSTORE_RELEASE_USER=%s\n' "$ANDROID_RELEASE_KEYSTORE_USER"
+              printf 'GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=%s\n' "$ANDROID_RELEASE_KEYSTORE_PASSWORD"
+            } >> "$GITHUB_ENV"
+          fi
+          echo "Selected keystore materialized in ephemeral runner storage."
+
+      - name: Export and verify signed Android APK
+        id: export_apk
+        if: steps.godot.outputs.available == 'true' && steps.signing.outputs.ready == 'true' && steps.templates.outputs.available == 'true'
+        shell: bash
+        env:
+          GODOT_BIN: ${{ steps.godot.outputs.binary }}
+          BUILD_TYPE: ${{ steps.signing.outputs.build_type }}
+        run: |
+          set -euo pipefail
+          mkdir -p build/android
+          apk_path="$GITHUB_WORKSPACE/build/android/NIGHT_SHIFT_JAIPUR-$BUILD_TYPE.apk"
+
+          if [[ "$BUILD_TYPE" == "debug" ]]; then
+            "$GODOT_BIN" --headless --path . --export-debug "Android (Compatibility)" "$apk_path"
+          else
+            "$GODOT_BIN" --headless --path . --export-release "Android (Compatibility)" "$apk_path"
+          fi
+
+          if [[ ! -s "$apk_path" ]]; then
+            echo "::error::Godot export exited without producing a non-empty APK."
+            exit 1
+          fi
+          apksigner="$ANDROID_HOME/build-tools/36.1.0/apksigner"
+          if [[ ! -x "$apksigner" ]]; then
+            echo "::error::Android apksigner was not installed by the SDK setup."
+            exit 1
+          fi
+          "$apksigner" verify --verbose "$apk_path"
+          sha256sum "$apk_path"
+          echo "apk_path=$apk_path" >> "$GITHUB_OUTPUT"
+
+      - name: Upload signed APK artifact
+        if: steps.export_apk.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: night-shift-jaipur-android-${{ steps.signing.outputs.build_type }}-${{ github.sha }}
+          path: build/android/*.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Publish signed release APK to GitHub Releases
+        id: publish_release
+        if: steps.export_apk.outcome == 'success' && github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') && steps.signing.outputs.build_type == 'release'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          APK_PATH: ${{ steps.export_apk.outputs.apk_path }}
+        run: |
+          set -euo pipefail
+          notes_file="$RUNNER_TEMP/night-shift-release-notes.md"
+          cat > "$notes_file" <<EOF
+          Signed Android Compatibility APK for NIGHT SHIFT: JAIPUR.
+          Commit: $GITHUB_SHA
+          Renderer: Compatibility
+          Signing: configured release keystore.
+          EOF
+
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" "$APK_PATH" --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" "$APK_PATH" \
+              --title "NIGHT SHIFT: JAIPUR $GITHUB_REF_NAME" \
+              --notes-file "$notes_file"
+          fi
+
+      - name: Report Android export status
+        if: always()
+        shell: bash
+        env:
+          GODOT_AVAILABLE: ${{ steps.godot.outputs.available }}
+          SIGNING_READY: ${{ steps.signing.outputs.ready }}
+          BUILD_TYPE: ${{ steps.signing.outputs.build_type }}
+          DEBUG_KEYSTORE_MODE: ${{ steps.signing.outputs.debug_keystore_mode }}
+          TEMPLATES_AVAILABLE: ${{ steps.templates.outputs.available }}
+          EXPORT_OUTCOME: ${{ steps.export_apk.outcome }}
+          RELEASE_OUTCOME: ${{ steps.publish_release.outcome }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          {
+            echo "## Android APK export status"
+            if [[ "$GODOT_AVAILABLE" != "true" ]]; then
+              echo "**APK BUILD: SKIPPED** — Godot 4.8 stable editor unavailable; no export was attempted."
+            elif [[ "$SIGNING_READY" != "true" ]]; then
+              if [[ "$BUILD_TYPE" == "release" ]]; then
+                echo "**APK BUILD: FAILED** — Release mode requires all three ANDROID_RELEASE_KEYSTORE_* secrets; no APK was produced."
+              else
+                echo "**APK BUILD: FAILED** — Debug signing configuration was not resolved; no APK was produced."
+              fi
+            elif [[ "$TEMPLATES_AVAILABLE" != "true" ]]; then
+              echo "**APK BUILD: SKIPPED** — matching Godot 4.8 Android export templates are unavailable."
+            elif [[ "$EXPORT_OUTCOME" == "success" ]]; then
+              echo "**APK BUILD: EXPORTED AND SIGNATURE-VERIFIED** — artifact upload step follows above."
+              if [[ "$EVENT_NAME" == "push" && "$BUILD_TYPE" == "release" ]]; then
+                if [[ "$RELEASE_OUTCOME" == "success" ]]; then
+                  echo "**GITHUB RELEASE: PUBLISHED** — signed APK attached to $GITHUB_REF_NAME."
+                else
+                  echo "**GITHUB RELEASE: NOT PUBLISHED** — signed APK export succeeded, but release publication did not complete."
+                fi
+              fi
+            else
+              echo "**APK BUILD: FAILED OR NOT COMPLETED** — inspect the export and artifact steps; this is not a passed build."
+            fi
+            echo ""
+            echo "This workflow does not perform a physical Android install, gameplay, thermals, or FPS smoke test."
+          } >> "$GITHUB_STEP_SUMMARY"

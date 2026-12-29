@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "ledger_id": "jaipur_starter_vehicle_ledger",
+  "currency": "INR",
+  "simulation_only": true,
+  "disclosure": {
+    "en": "All figures are fictional in-game values for simulation. No real vehicle, lender, insurance, tax, or financial offer is represented.",
+    "hi": "सभी रकम केवल गेम के काल्पनिक सिमुलेशन के लिए हैं। यह किसी वास्तविक वाहन, ऋणदाता, बीमा, टैक्स या वित्तीय ऑफ़र का विवरण नहीं है।"
+  },
+  "inspection_definition": {
+    "inspection_fee": 250,
+    "checks": [
+      "frame_condition",
+      "brakes_and_tyres",
+      "lights_and_electrics",
+      "engine_or_motor_condition",
+      "documents_and_service_history"
+    ],
+    "result_states": ["passed", "advisory", "failed"],
+    "fee_is_due_before_inspection": true
+  },
+  "rental_definition": {
+    "billing_unit": "in_game_day",
+    "deposit_refundable": true,
+    "late_return_fee_per_in_game_day": 100,
+    "damage_costs_require_inspection_record": true
+  },
+  "purchase_definition": {
+    "registration_fee": 450,
+    "transfer_fee": 300,
+    "inspection_fee": 250,
+    "mandatory_add_on_fee": 0,
+    "disclose_all_fees_before_confirmation": true
+  },
+  "maintenance_definition": {
+    "scheduled_service_interval_in_game_days": 30,
+    "basic_service_cost": 700,
+    "brake_and_tyre_check_cost": 350,
+    "repair_quote_requires_player_confirmation": true,
+    "no_automatic_deductions": true
+  },
+  "vehicles": [
+    {
+      "vehicle_id": "jaipur_commuter_110",
+      "display_name": {
+        "en": "Jaipur Commuter 110",
+        "hi": "जयपुर कम्यूटर 110"
+      },
+      "vehicle_class": "fictional_commuter",
+      "condition_percent": 92,
+      "rental": {
+        "daily_rate": 420,
+        "refundable_deposit": 1500,
+        "minimum_in_game_days": 1,
+        "included_distance_km_per_in_game_day": 35,
+        "extra_distance_fee_per_km": 4
+      },
+      "purchase": {
+        "cash_price": 78000,
+        "down_payment": 18000,
+        "principal": 60000,
+        "interest_rate_annual_percent": 9.0,
+        "tenure_months": 12,
+        "processing_fee": 500,
+        "registration_fee": 450,
+        "transfer_fee": 300,
+        "inspection_fee": 250,
+        "mandatory_add_on_fee": 0,
+        "emi_formula": "P*r*(1+r)^n/((1+r)^n-1)",
+        "monthly_rate_formula": "annual_rate_percent/1200",
+        "total_interest_is_displayed": true,
+        "prepayment_penalty": 0
+      },
+      "maintenance": {
+        "next_service_in_game_days": 30,
+        "basic_service_cost": 700,
+        "repair_quote": 0
+      }
+    },
+    {
+      "vehicle_id": "pink_city_electric",
+      "display_name": {
+        "en": "Pink City Electric",
+        "hi": "पिंक सिटी इलेक्ट्रिक"
+      },
+      "vehicle_class": "fictional_electric_commuter",
+      "condition_percent": 96,
+      "rental": {
+        "daily_rate": 510,
+        "refundable_deposit": 1800,
+        "minimum_in_game_days": 1,
+        "included_distance_km_per_in_game_day": 40,
+        "extra_distance_fee_per_km": 3
+      },
+      "purchase": {
+        "cash_price": 94000,
+        "down_payment": 24000,
+        "principal": 70000,
+        "interest_rate_annual_percent": 8.0,
+        "tenure_months": 18,
+        "processing_fee": 450,
+        "registration_fee": 450,
+        "transfer_fee": 300,
+        "inspection_fee": 250,
+        "mandatory_add_on_fee": 0,
+        "emi_formula": "P*r*(1+r)^n/((1+r)^n-1)",
+        "monthly_rate_formula": "annual_rate_percent/1200",
+        "total_interest_is_displayed": true,
+        "prepayment_penalty": 0
+      },
+      "maintenance": {
+        "next_service_in_game_days": 35,
+        "basic_service_cost": 620,
+        "repair_quote": 0
+      }
+    }
+  ],
+  "emi_schedule_definition": {
+    "payment_frequency": "monthly",
+    "due_day": 5,
+    "calculation_method": "reducing_balance",
+    "rounding": "nearest_inr",
+    "schedule_fields": [
+      "opening_principal",
+      "monthly_interest",
+      "principal_component",
+      "installment_amount",
+      "closing_principal"
+    ],
+    "show_cash_price_down_payment_principal_fees_interest_total_and_due_dates": true,
+    "example_schedule_is_generated_from_selected_vehicle_terms": true
+  }
+}

@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "mission_id": "m02_tape_zero_one",
+  "mission_type": "investigation",
+  "chapter": "Saatva Sanket — The Recorded Side",
+  "title": {
+    "en": "Tape Zero One",
+    "hi": "टेप शून्य एक"
+  },
+  "summary": {
+    "en": "The seven-pulse signal points to a mislabeled reel. Compare its splice, handwritten label and handover audio before opening the register trail.",
+    "hi": "सात धड़कनों वाला संकेत एक गलत नाम वाली रील तक पहुँचता है। रजिस्टर की कड़ी खोलने से पहले उसकी जोड़, हाथ से लिखे लेबल और हैंडओवर रिकॉर्डिंग का मिलान करें।"
+  },
+  "location_id": "ira_solanki_audio_studio",
+  "prerequisites": [
+    "m01_static_midnight"
+  ],
+  "required_clues": [
+    "clue_static_frequency_07"
+  ],
+  "speakers": [
+    {
+      "speaker_id": "ira_solanki",
+      "display_name": {
+        "en": "Ira Solanki",
+        "hi": "इरा सोलंकी"
+      },
+      "color_id": "ira_copper"
+    },
+    {
+      "speaker_id": "meera",
+      "display_name": {
+        "en": "Meera",
+        "hi": "मीरा"
+      },
+      "color_id": "meera_teal"
+    }
+  ],
+  "opening_dialogue": [
+    {
+      "speaker_id": "meera",
+      "text": {
+        "en": "The reel says zero-one, but the archive index says it was never checked out.",
+        "hi": "रील पर शून्य-एक लिखा है, लेकिन आर्काइव सूची में उसके बाहर जाने का रिकॉर्ड ही नहीं है।"
+      }
+    },
+    {
+      "speaker_id": "ira_solanki",
+      "text": {
+        "en": "Then the tape and the handover register disagree. Keep both records intact.",
+        "hi": "तो टेप और हैंडओवर रजिस्टर एक-दूसरे से मेल नहीं खाते। दोनों रिकॉर्ड सुरक्षित रखो।"
+      }
+    }
+  ],
+  "objectives": [
+    {
+      "objective_id": "m02_obj_01",
+      "label": {
+        "en": "Verify the handwritten Tape 01 label",
+        "hi": "टेप 01 पर लिखे हाथ के लेबल की पुष्टि करें"
+      },
+      "completion_flag": "m02_tape_zero_one_label_verified"
+    },
+    {
+      "objective_id": "m02_obj_02",
+      "label": {
+        "en": "Inspect the seven-pulse splice",
+        "hi": "सात धड़कनों वाली टेप-जोड़ की जाँच करें"
+      },
+      "completion_flag": "m02_seven_pulse_splice_inspected"
+    },
+    {
+      "objective_id": "m02_obj_03",
+      "label": {
+        "en": "Match the recording with the shift handover",
+        "hi": "रिकॉर्डिंग का शिफ्ट हैंडओवर से मिलान करें"
+      },
+      "completion_flag": "m02_handover_audio_matched"
+    }
+  ],
+  "completion": {
+    "required_flags": [
+      "m02_tape_zero_one_label_verified",
+      "m02_seven_pulse_splice_inspected",
+      "m02_handover_audio_matched"
+    ],
+    "completion_flag": "canon_m02_tape_zero_one_complete",
+    "unlocked_clues": [
+      "clue_tape_zero_one_label",
+      "clue_shift_handover_stamp",
+      "clue_duplicate_entry_number"
+    ]
+  }
+}

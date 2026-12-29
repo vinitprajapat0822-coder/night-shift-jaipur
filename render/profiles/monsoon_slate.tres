@@ -1,0 +1,41 @@
+; Monsoon Slate — cool blue-grey sky, wet-street contrast, humid distance falloff.
+[gd_resource type="Environment" load_steps=3 format=3]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_Monsoon"]
+sky_top_color = Color(0.10, 0.16, 0.22, 1)
+sky_horizon_color = Color(0.34, 0.43, 0.49, 1)
+ground_bottom_color = Color(0.055, 0.075, 0.09, 1)
+ground_horizon_color = Color(0.18, 0.22, 0.25, 1)
+sun_angle_max = 12.0
+sun_curve = 0.08
+use_debanding = true
+
+[sub_resource type="Sky" id="Sky_Monsoon"]
+sky_material = SubResource("ProceduralSkyMaterial_Monsoon")
+
+[resource]
+background_mode = 2
+background_color = Color(0.10, 0.16, 0.22, 1)
+background_energy_multiplier = 0.65
+sky = SubResource("Sky_Monsoon")
+ambient_light_source = 3
+ambient_light_color = Color(0.34, 0.43, 0.49, 1)
+ambient_light_energy = 0.78
+ambient_light_sky_contribution = 1.0
+reflected_light_source = 2
+tonemap_mode = 3
+glow_enabled = true
+glow_intensity = 0.16
+glow_bloom = 0.02
+glow_hdr_threshold = 1.35
+fog_enabled = true
+fog_mode = 1
+fog_light_color = Color(0.36, 0.43, 0.48, 1)
+fog_light_energy = 0.75
+fog_density = 0.0035
+fog_depth_begin = 8.0
+fog_depth_end = 190.0
+adjustment_enabled = true
+adjustment_brightness = 0.98
+adjustment_contrast = 1.06
+adjustment_saturation = 0.90

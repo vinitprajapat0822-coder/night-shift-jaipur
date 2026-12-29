@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "mission_id": "m01_static_midnight",
+  "mission_type": "investigation",
+  "chapter": "Saatva Sanket — Pink City After Hours",
+  "title": {
+    "en": "Static at Midnight",
+    "hi": "आधी रात का शोर"
+  },
+  "summary": {
+    "en": "A seven-pulse pattern hides inside the midnight static at the Old City Records Annex. Trace the signal without losing the quiet details.",
+    "hi": "पुराने शहर के रिकॉर्ड कक्ष में आधी रात के शोर के बीच सात धड़कनों जैसा एक संकेत छिपा है। छोटी-से-छोटी बात दर्ज करते हुए उसकी दिशा पहचानें।"
+  },
+  "location_id": "old_city_records_annex",
+  "prerequisites": [],
+  "required_clues": [],
+  "speakers": [
+    {
+      "speaker_id": "ira_solanki",
+      "display_name": {
+        "en": "Ira Solanki",
+        "hi": "इरा सोलंकी"
+      },
+      "color_id": "ira_copper"
+    },
+    {
+      "speaker_id": "kabir",
+      "display_name": {
+        "en": "Kabir",
+        "hi": "कबीर"
+      },
+      "color_id": "kabir_terracotta"
+    }
+  ],
+  "opening_dialogue": [
+    {
+      "speaker_id": "ira_solanki",
+      "text": {
+        "en": "That is not random interference. Count the gaps, not the pulses.",
+        "hi": "यह बेतरतीब रुकावट नहीं है। धड़कनें नहीं, उनके बीच का अंतर गिनो।"
+      }
+    },
+    {
+      "speaker_id": "kabir",
+      "text": {
+        "en": "Seven pauses. Same pattern as the old night-shift board.",
+        "hi": "सात विराम। यही क्रम पुराने नाइट-शिफ्ट बोर्ड पर भी था।"
+      }
+    }
+  ],
+  "objectives": [
+    {
+      "objective_id": "m01_obj_01",
+      "label": {
+        "en": "Tune the receiver to the annex signal",
+        "hi": "रिसीवर को रिकॉर्ड कक्ष के संकेत पर मिलाएँ"
+      },
+      "completion_flag": "m01_receiver_tuned"
+    },
+    {
+      "objective_id": "m01_obj_02",
+      "label": {
+        "en": "Log the seven-pulse timing pattern",
+        "hi": "सात धड़कनों के समय का क्रम दर्ज करें"
+      },
+      "completion_flag": "m01_seven_pulse_pattern_logged"
+    }
+  ],
+  "completion": {
+    "required_flags": [
+      "m01_receiver_tuned",
+      "m01_seven_pulse_pattern_logged"
+    ],
+    "completion_flag": "canon_m01_static_midnight_complete",
+    "unlocked_clues": [
+      "clue_static_frequency_07"
+    ]
+  }
+}
