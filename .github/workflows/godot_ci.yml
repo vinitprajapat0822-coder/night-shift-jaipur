@@ -78,30 +78,155 @@ jobs:
           GODOT_BIN: ${{ steps.godot.outputs.binary }}
         run: "$GODOT_BIN --headless --editor --path . --import"
 
-      - name: GDScript parse and check-only validation
+      - name: GDScript standalone check-only validation
         if: steps.godot.outputs.available == 'true'
         env:
           GODOT_BIN: ${{ steps.godot.outputs.binary }}
         shell: bash
         run: |
           set -euo pipefail
-          mapfile -d '' scripts < <(find systems ui world tests -type f -name '*.gd' -print0 | sort -z)
-          if (( ${#scripts[@]} == 0 )); then
-            echo "::error::No GDScript files were found in the validation scope."
-            exit 1
-          fi
-          for script in "${scripts[@]}"; do
-            resource_path="res://$script"
-            echo "Checking $resource_path"
-            "$GODOT_BIN" --headless --path . --check-only --script "$resource_path"
-          done
-          echo "GDScript check-only completed for ${#scripts[@]} script(s)."
+          python3 - <<'PY' > "$RUNNER_TEMP/standalone-gd-scripts.txt"
+          import re
+          from pathlib import Path
 
-      - name: Execute M3 data-driven Godot QA
+          roots = [Path("systems"), Path("ui"), Path("world"), Path("tests")]
+          scripts = sorted(path for root in roots if root.exists() for path in root.rglob("*.gd"))
+          if not scripts:
+              raise SystemExit("No GDScript files were found in the validation scope.")
+
+          autoloads = re.compile(r"\\b(?:EventBus|SaveManager|TimeWeather|RadioController)\\b")
+          dependencies = re.compile(r"""(?:preload|load)\\s*\\(\\s*["'](res://[^"']+\\.gd)["']""")
+
+          def needs_project_context(path: Path, visited: set[Path]) -> bool:
+              resolved = path.resolve()
+              if resolved in visited or not path.is_file():
+                  return False
+              visited.add(resolved)
+              source = path.read_text(encoding="utf-8")
+              if autoloads.search(source):
+                  return True
+              for resource in dependencies.findall(source):
+                  dependency = Path(resource.removeprefix("res://"))
+                  if dependency.exists() and needs_project_context(dependency, visited):
+                      return True
+              return False
+
+          standalone = [
+              path.as_posix()
+              for path in scripts
+              if not needs_project_context(path, set())
+          ]
+          if not standalone:
+              raise SystemExit("No autoload-independent GDScripts are available for --check-only.")
+          print("\\n".join(standalone))
+          PY
+
+          checked=0
+          while IFS= read -r script; do
+            [[ -n "$script" ]] || continue
+            echo "Godot --check-only: res://$script"
+            "$GODOT_BIN" --headless --path . --check-only --script "res://$script"
+            checked=$((checked + 1))
+          done < "$RUNNER_TEMP/standalone-gd-scripts.txt"
+          echo "Standalone --check-only passed for $checked script(s); autoload-dependent scripts are parsed in the project-context step."
+
+      - name: Project-context GDScript compilation and M3 QA
         if: steps.godot.outputs.available == 'true'
         env:
           GODOT_BIN: ${{ steps.godot.outputs.binary }}
-        run: "$GODOT_BIN --headless --path . --script res://tests/qa_m3_schema_check.gd"
+        shell: bash
+        run: |
+          set -euo pipefail
+          probe=".m4_ci_project_probe.gd"
+          trap 'rm -f "$probe"' EXIT
+          cat > "$probe" <<'GDSCRIPT'
+          extends SceneTree
+
+          const ROOTS: PackedStringArray = [
+            "res://systems",
+            "res://ui",
+            "res://world",
+            "res://tests"
+          ]
+          const QA_METHODS: PackedStringArray = [
+            "_check_mission_chain_and_choice",
+            "_check_npc_schedule_bounds",
+            "_check_vnv_boolean_rights_gate",
+            "_check_save_payload_round_trip"
+          ]
+
+          var _script_load_failures: int = 0
+
+          func _initialize() -> void:
+            var script_paths: Array[String] = []
+            for root_path: String in ROOTS:
+              _collect_scripts(root_path, script_paths)
+            script_paths.sort()
+
+            if script_paths.is_empty():
+              push_error("[M4 Godot] No project GDScripts were discovered.")
+              quit(1)
+              return
+
+            for script_path: String in script_paths:
+              var loaded_script: Script = ResourceLoader.load(script_path, "Script") as Script
+              if loaded_script == null:
+                _script_load_failures += 1
+                push_error("[M4 Godot] GDScript failed to parse in project context: %s" % script_path)
+
+            print("[M4 Godot] Project-context script load: %d scripts, %d failures." % [
+              script_paths.size(),
+              _script_load_failures
+            ])
+
+            var qa_script: Script = ResourceLoader.load(
+              "res://tests/qa_m3_schema_check.gd",
+              "Script"
+            ) as Script
+            if qa_script == null:
+              push_error("[M4 Godot] Existing M3 QA script failed to load in project context.")
+              quit(1)
+              return
+
+            var qa_instance: Object = qa_script.new()
+            if qa_instance == null:
+              push_error("[M4 Godot] Existing M3 QA script could not be instantiated.")
+              quit(1)
+              return
+
+            for method_name: String in QA_METHODS:
+              if not qa_instance.has_method(method_name):
+                push_error("[M4 Godot] M3 QA method is missing: %s" % method_name)
+                _script_load_failures += 1
+                continue
+              qa_instance.call(method_name)
+
+            var passed_value: Variant = qa_instance.get("_passed_checks")
+            var failed_value: Variant = qa_instance.get("_failed_checks")
+            var passed_count: int = int(passed_value) if typeof(passed_value) == TYPE_INT else 0
+            var failed_count: int = int(failed_value) if typeof(failed_value) == TYPE_INT else 1
+            print("[M3 QA] Project-context checks passed: %d; failed: %d." % [
+              passed_count,
+              failed_count
+            ])
+
+            var exit_code: int = 1 if _script_load_failures > 0 or failed_count > 0 else 0
+            quit(exit_code)
+
+          func _collect_scripts(directory_path: String, output: Array[String]) -> void:
+            var directory: DirAccess = DirAccess.open(directory_path)
+            if directory == null:
+              push_error("[M4 Godot] Unable to scan project directory: %s" % directory_path)
+              _script_load_failures += 1
+              return
+            for file_name: String in directory.get_files():
+              if file_name.ends_with(".gd"):
+                output.append(directory_path + "/" + file_name)
+            for child_name: String in directory.get_directories():
+              _collect_scripts(directory_path + "/" + child_name, output)
+          GDSCRIPT
+
+          "$GODOT_BIN" --headless --path . --script "res://$probe"
 
       - name: Report Godot runtime validation status
         if: always()
