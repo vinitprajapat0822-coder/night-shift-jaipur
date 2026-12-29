@@ -16,7 +16,7 @@ Godot 4.8 project with **Forward+** for desktop and **Compatibility** for Androi
 [M4 branch](https://github.com/vinitprajapat0822-coder/night-shift-jaipur/tree/m4-ci-runtime-gate) · [M4 CI run #10](https://github.com/vinitprajapat0822-coder/night-shift-jaipur/actions/runs/52478586201)
 
 [![M5 CI](https://github.com/vinitprajapat0822-coder/night-shift-jaipur/actions/workflows/godot_ci.yml/badge.svg?branch=m5-android-export-ci)](https://github.com/vinitprajapat0822-coder/night-shift-jaipur/tree/m5-android-export-ci)  
-[M5 branch](https://github.com/vinitprajapat0822-coder/night-shift-jaipur/tree/m5-android-export-ci) · [M5 CI run #17](https://github.com/vinitprajapat0822-coder/night-shift-jaipur/actions/runs/52480862525)
+[M5 branch](https://github.com/vinitprajapat0822-coder/night-shift-jaipur/tree/m5-android-export-ci) · [M5 CI run #19](https://github.com/vinitprajapat0822-coder/night-shift-jaipur/actions/runs/52481728305)
 
 ### Redmi Note 7S — Android Compatibility smoke test
 
@@ -31,7 +31,7 @@ Godot 4.8 project with **Forward+** for desktop and **Compatibility** for Androi
 | Check | Evidence | Status |
 |---|---|---|
 | M4 baseline CI | [Run #10](https://github.com/vinitprajapat0822-coder/night-shift-jaipur/actions/runs/52478586201) on `fa7770de1d59cdb535778269f1cd725fc348849b` | **PASS** |
-| M5 branch CI | [Run #17](https://github.com/vinitprajapat0822-coder/night-shift-jaipur/actions/runs/52480862525): 79 deterministic contracts, Godot 4.8 headless import, 14 project-context scripts with 0 load failures, and 21/21 M3 QA checks | **PASS** |
+| M5 finalization CI | [Run #19](https://github.com/vinitprajapat0822-coder/night-shift-jaipur/actions/runs/52481728305) on `454da50398911d369916e1860c57c5783ea4fa23`: 79 deterministic contracts, Godot 4.8 headless import, 14 project-context scripts with 0 load failures, and 21/21 M3 QA checks | **PASS** |
 | Android APK export and signature verification | Android Export workflow has not been run; no APK artifact or published release is verified | **NOT RUN** |
 | Redmi Note 7S install, launch, and touch HUD | Requires a physical device and exported APK | **NOT RUN** |
 | Android save/load and `c01_register_custody` persistence | Requires install, app restart, and separate-save device checks | **NOT RUN** |
