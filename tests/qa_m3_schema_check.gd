@@ -155,8 +155,9 @@ func _check_save_payload_round_trip() -> void:
 		var objective_value: Variant = decoded.get("objective_states", null)
 		var active_value: Variant = decoded.get("active_missions", null)
 		var completed_value: Variant = decoded.get("completed_missions", null)
+		var schema_version_value: Variant = decoded.get("schema_version", null)
 		structure_valid = (
-			typeof(decoded.get("schema_version", null)) == TYPE_INT
+			(typeof(schema_version_value) == TYPE_INT or typeof(schema_version_value) == TYPE_FLOAT)
 			and objective_value is Dictionary
 			and active_value is Array
 			and completed_value is Array
