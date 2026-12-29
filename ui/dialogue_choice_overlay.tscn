@@ -1,0 +1,97 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://ui/dialogue_choice_overlay.gd" id="1_dialogue_choice_script"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_DialogueOverlay"]
+bg_color = Color(0.035, 0.045, 0.065, 0.97)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.78, 0.55, 0.35, 0.82)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_left = 16
+corner_radius_bottom_right = 16
+content_margin_left = 8.0
+content_margin_top = 8.0
+content_margin_right = 8.0
+content_margin_bottom = 8.0
+
+[node name="DialogueChoiceOverlay" type="CanvasLayer"]
+layer = 90
+script = ExtResource("1_dialogue_choice_script")
+
+[node name="RootControl" type="Control" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 1
+visible = false
+
+[node name="Backdrop" type="ColorRect" parent="RootControl"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.01, 0.015, 0.025, 0.28)
+mouse_filter = 2
+
+[node name="BottomPanel" type="PanelContainer" parent="RootControl"]
+anchor_left = 0.025
+anchor_top = 0.54
+anchor_right = 0.975
+anchor_bottom = 0.975
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_DialogueOverlay")
+
+[node name="ContentMargin" type="MarginContainer" parent="RootControl/BottomPanel"]
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 16
+
+[node name="DialogueColumn" type="VBoxContainer" parent="RootControl/BottomPanel/ContentMargin"]
+theme_override_constants/separation = 10
+
+[node name="SpeakerLabel" type="Label" parent="RootControl/BottomPanel/ContentMargin/DialogueColumn"]
+layout_mode = 2
+text = "वक्ता"
+theme_override_font_sizes/font_size = 19
+
+[node name="SubtitleLabel" type="Label" parent="RootControl/BottomPanel/ContentMargin/DialogueColumn"]
+layout_mode = 2
+text = "संवाद"
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 25
+
+[node name="ChoicePrompt" type="Label" parent="RootControl/BottomPanel/ContentMargin/DialogueColumn"]
+layout_mode = 2
+text = "अपना निर्णय चुनें"
+autowrap_mode = 3
+visible = false
+theme_override_font_sizes/font_size = 20
+
+[node name="SubtitleScaleRow" type="HBoxContainer" parent="RootControl/BottomPanel/ContentMargin/DialogueColumn"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="SubtitleScaleLabel" type="Label" parent="RootControl/BottomPanel/ContentMargin/DialogueColumn/SubtitleScaleRow"]
+layout_mode = 2
+text = "उपशीर्षक आकार"
+vertical_alignment = 1
+
+[node name="SubtitleScaleSlider" type="HSlider" parent="RootControl/BottomPanel/ContentMargin/DialogueColumn/SubtitleScaleRow"]
+layout_mode = 2
+custom_minimum_size = Vector2(160, 24)
+size_flags_horizontal = 3
+min_value = 0.85
+max_value = 1.6
+step = 0.05
+value = 1.0
+
+[node name="Choices" type="VBoxContainer" parent="RootControl/BottomPanel/ContentMargin/DialogueColumn"]
+layout_mode = 2
+theme_override_constants/separation = 8

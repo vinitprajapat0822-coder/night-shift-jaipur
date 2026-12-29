@@ -1,4 +1,4 @@
-[gd_scene load_steps=35 format=3]
+[gd_scene load_steps=37 format=3]
 
 [ext_resource type="Script" path="res://world/jaipur_slice/jaipur_slice_controller.gd" id="1_district_controller"]
 [ext_resource type="Script" path="res://systems/realism_manager.gd" id="2_realism_manager"]
@@ -7,6 +7,8 @@
 [ext_resource type="Script" path="res://systems/npc_scheduler.gd" id="5_npc_scheduler"]
 [ext_resource type="Script" path="res://systems/fitness_system.gd" id="6_fitness_system"]
 [ext_resource type="PackedScene" path="res://ui/phone_os.tscn" id="7_phone_os"]
+[ext_resource type="Script" path="res://systems/mission_director.gd" id="8_mission_director"]
+[ext_resource type="PackedScene" path="res://ui/dialogue_choice_overlay.tscn" id="9_dialogue_choice_overlay"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_DistrictGround"]
 size = Vector3(500, 1, 500)
@@ -438,3 +440,10 @@ script = ExtResource("5_npc_scheduler")
 script = ExtResource("6_fitness_system")
 
 [node name="PhoneOS" parent="." instance=ExtResource("7_phone_os")]
+
+[node name="MissionDirector" type="Node" parent="."]
+script = ExtResource("8_mission_director")
+
+[node name="DialogueChoiceOverlay" parent="." instance=ExtResource("9_dialogue_choice_overlay")]
+
+[connection signal="choice_selected" from="DialogueChoiceOverlay" to="MissionDirector" method="apply_choice"]
