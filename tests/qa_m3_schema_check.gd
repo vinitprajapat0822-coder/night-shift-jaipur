@@ -26,6 +26,7 @@ func _check_mission_chain_and_choice() -> void:
 	var mission_two: Dictionary = _load_json(MISSION_DIRECTORY + "/m02_tape_zero_one.json")
 	var mission_three: Dictionary = _load_json(MISSION_DIRECTORY + "/m03_missing_register.json")
 	_check(str(mission_one.get("mission_id", "")) == "m01_static_midnight", "M01 mission identity")
+	_check(_string_array(mission_one.get("prerequisites", [])).is_empty(), "M01 has no prerequisite mission")
 	_check(_string_array(mission_two.get("prerequisites", [])).has("m01_static_midnight"), "M02 requires M01")
 	_check(_string_array(mission_three.get("prerequisites", [])).has("m02_tape_zero_one"), "M03 requires M02")
 	_check(_string_array(mission_two.get("required_clues", [])).has("clue_static_frequency_07"), "M02 clue dependency")
@@ -50,6 +51,29 @@ func _check_mission_chain_and_choice() -> void:
 	_check(bool(custody_choice.get("persistent", false)), "Custody choice is persistent")
 	_check(option_ids.has("share_ira_meera") and option_ids.has("keep_babuji_aarav") and option_ids.size() == 2, "Custody choice exposes the two required branches")
 	_check(_string_array(custody_choice.get("requires_objectives", [])).size() == 2, "Custody choice requires both investigation objectives")
+	_check(_choice_has_three_numeric_axes(custody_choice), "Custody choice defines numeric trust, heat and exposure deltas")
+
+
+func _choice_has_three_numeric_axes(choice: Dictionary) -> bool:
+	var options_value: Variant = choice.get("options", [])
+	if not (options_value is Array):
+		return false
+	var axes: Array[String] = ["trust", "heat", "exposure"]
+	var option_count: int = 0
+	for option_value: Variant in options_value:
+		if not (option_value is Dictionary):
+			return false
+		var option_data: Dictionary = option_value
+		var delta_value: Variant = option_data.get("state_delta", {})
+		if not (delta_value is Dictionary):
+			return false
+		var delta: Dictionary = delta_value
+		for axis_id: String in axes:
+			var axis_value: Variant = delta.get(axis_id, null)
+			if typeof(axis_value) != TYPE_INT and typeof(axis_value) != TYPE_FLOAT:
+				return false
+		option_count += 1
+	return option_count == 2
 
 
 func _check_npc_schedule_bounds() -> void:
@@ -157,7 +181,10 @@ func _rights_gate_is_open(track: Dictionary) -> bool:
 
 func _has_speaker_metadata(mission: Dictionary) -> bool:
 	var speakers_value: Variant = mission.get("speakers", [])
-	return speakers_value is Array and not speakers_value.is_empty()
+	if not (speakers_value is Array):
+		return false
+	var speakers: Array = speakers_value
+	return not speakers.is_empty()
 
 
 func _minute_from_clock(clock_text: String) -> int:
