@@ -46,6 +46,7 @@ jobs:
 
       - name: Install Godot 4.8 stable editor
         id: godot
+        timeout-minutes: 10
         shell: bash
         run: |
           set -euo pipefail
@@ -149,6 +150,7 @@ jobs:
         id: templates
         if: steps.godot.outputs.available == 'true' && steps.signing.outputs.ready == 'true'
         shell: bash
+        timeout-minutes: 10
         run: |
           set -euo pipefail
           archive="$RUNNER_TEMP/Godot_v4.8-stable_export_templates.tpz"
@@ -186,6 +188,7 @@ jobs:
           echo "Matching Godot 4.8 stable Android export templates installed."
 
       - name: Set up JDK 17
+        timeout-minutes: 5
         if: steps.godot.outputs.available == 'true' && steps.signing.outputs.ready == 'true' && steps.templates.outputs.available == 'true'
         uses: actions/setup-java@v4
         with:
@@ -193,12 +196,14 @@ jobs:
           java-version: '17'
 
       - name: Set up Android SDK
+        timeout-minutes: 10
         if: steps.godot.outputs.available == 'true' && steps.signing.outputs.ready == 'true' && steps.templates.outputs.available == 'true'
         uses: android-actions/setup-android@v4
         with:
           packages: 'platform-tools'
 
       - name: Install Godot 4.8 Android SDK components
+        timeout-minutes: 20
         if: steps.godot.outputs.available == 'true' && steps.signing.outputs.ready == 'true' && steps.templates.outputs.available == 'true'
         shell: bash
         run: |
@@ -221,6 +226,7 @@ jobs:
           EOF
 
       - name: Materialize selected signing key in ephemeral runner storage
+        timeout-minutes: 5
         if: steps.godot.outputs.available == 'true' && steps.signing.outputs.ready == 'true' && steps.templates.outputs.available == 'true'
         shell: bash
         env:
@@ -249,6 +255,7 @@ jobs:
             elif [[ "$DEBUG_KEYSTORE_MODE" == "ephemeral" ]]; then
               command -v keytool >/dev/null
               debug_keystore_password="$(python3 -c 'import secrets; print(secrets.token_hex(32))')"
+              echo "::add-mask::$debug_keystore_password"
               keytool -genkeypair -noprompt -v \
                 -keystore "$key_path" \
                 -storetype JKS \
@@ -284,6 +291,7 @@ jobs:
 
       - name: Export and verify signed Android APK
         id: export_apk
+        timeout-minutes: 25
         if: steps.godot.outputs.available == 'true' && steps.signing.outputs.ready == 'true' && steps.templates.outputs.available == 'true'
         shell: bash
         env:
@@ -293,6 +301,11 @@ jobs:
           set -euo pipefail
           mkdir -p build/android
           apk_path="$GITHUB_WORKSPACE/build/android/NIGHT_SHIFT_JAIPUR-$BUILD_TYPE.apk"
+
+          # The committed preset keeps the prebuilt-template contract. Enable Gradle only in this runner workspace
+          # because Godot 4.8 rejects explicit min/target SDK overrides when Gradle Build is disabled.
+          sed -i 's/^gradle_build\/use_gradle_build=false$/gradle_build\/use_gradle_build=true/' export_presets.cfg
+          grep -q '^gradle_build/use_gradle_build=true$' export_presets.cfg
 
           if [[ "$BUILD_TYPE" == "debug" ]]; then
             "$GODOT_BIN" --headless --path . --export-debug "Android (Compatibility)" "$apk_path"
