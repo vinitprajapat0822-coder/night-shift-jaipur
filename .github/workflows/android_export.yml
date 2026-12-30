@@ -149,6 +149,7 @@ jobs:
         id: templates
         if: steps.godot.outputs.available == 'true' && steps.signing.outputs.ready == 'true'
         shell: bash
+        timeout-minutes: 10
         run: |
           set -euo pipefail
           archive="$RUNNER_TEMP/Godot_v4.8-stable_export_templates.tpz"
@@ -199,6 +200,7 @@ jobs:
           packages: 'platform-tools'
 
       - name: Install Godot 4.8 Android SDK components
+        timeout-minutes: 20
         if: steps.godot.outputs.available == 'true' && steps.signing.outputs.ready == 'true' && steps.templates.outputs.available == 'true'
         shell: bash
         run: |
@@ -221,6 +223,7 @@ jobs:
           EOF
 
       - name: Materialize selected signing key in ephemeral runner storage
+        timeout-minutes: 5
         if: steps.godot.outputs.available == 'true' && steps.signing.outputs.ready == 'true' && steps.templates.outputs.available == 'true'
         shell: bash
         env:
@@ -249,6 +252,7 @@ jobs:
             elif [[ "$DEBUG_KEYSTORE_MODE" == "ephemeral" ]]; then
               command -v keytool >/dev/null
               debug_keystore_password="$(python3 -c 'import secrets; print(secrets.token_hex(32))')"
+              echo "::add-mask::$debug_keystore_password"
               keytool -genkeypair -noprompt -v \
                 -keystore "$key_path" \
                 -storetype JKS \
@@ -284,6 +288,7 @@ jobs:
 
       - name: Export and verify signed Android APK
         id: export_apk
+        timeout-minutes: 25
         if: steps.godot.outputs.available == 'true' && steps.signing.outputs.ready == 'true' && steps.templates.outputs.available == 'true'
         shell: bash
         env:
@@ -293,6 +298,104 @@ jobs:
           set -euo pipefail
           mkdir -p build/android
           apk_path="$GITHUB_WORKSPACE/build/android/NIGHT_SHIFT_JAIPUR-$BUILD_TYPE.apk"
+
+          # The committed preset keeps the prebuilt-template contract. Enable Gradle only in this runner workspace
+          # because Godot 4.8 rejects explicit min/target SDK overrides when Gradle Build is disabled.
+          sed -i 's/^gradle_build\/use_gradle_build=false$/gradle_build\/use_gradle_build=true/' export_presets.cfg
+          grep -q '^gradle_build/use_gradle_build=true
+            "$GODOT_BIN" --headless --path . --export-debug "Android (Compatibility)" "$apk_path"
+          else
+            "$GODOT_BIN" --headless --path . --export-release "Android (Compatibility)" "$apk_path"
+          fi
+
+          if [[ ! -s "$apk_path" ]]; then
+            echo "::error::Godot export exited without producing a non-empty APK."
+            exit 1
+          fi
+          apksigner="$ANDROID_HOME/build-tools/36.1.0/apksigner"
+          if [[ ! -x "$apksigner" ]]; then
+            echo "::error::Android apksigner was not installed by the SDK setup."
+            exit 1
+          fi
+          "$apksigner" verify --verbose "$apk_path"
+          sha256sum "$apk_path"
+          echo "apk_path=$apk_path" >> "$GITHUB_OUTPUT"
+
+      - name: Upload signed APK artifact
+        if: steps.export_apk.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: night-shift-jaipur-android-${{ steps.signing.outputs.build_type }}-${{ github.sha }}
+          path: build/android/*.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Publish signed release APK to GitHub Releases
+        id: publish_release
+        if: steps.export_apk.outcome == 'success' && github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') && steps.signing.outputs.build_type == 'release'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          APK_PATH: ${{ steps.export_apk.outputs.apk_path }}
+        run: |
+          set -euo pipefail
+          notes_file="$RUNNER_TEMP/night-shift-release-notes.md"
+          cat > "$notes_file" <<EOF
+          Signed Android Compatibility APK for NIGHT SHIFT: JAIPUR.
+          Commit: $GITHUB_SHA
+          Renderer: Compatibility
+          Signing: configured release keystore.
+          EOF
+
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" "$APK_PATH" --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" "$APK_PATH" \
+              --title "NIGHT SHIFT: JAIPUR $GITHUB_REF_NAME" \
+              --notes-file "$notes_file"
+          fi
+
+      - name: Report Android export status
+        if: always()
+        shell: bash
+        env:
+          GODOT_AVAILABLE: ${{ steps.godot.outputs.available }}
+          SIGNING_READY: ${{ steps.signing.outputs.ready }}
+          BUILD_TYPE: ${{ steps.signing.outputs.build_type }}
+          DEBUG_KEYSTORE_MODE: ${{ steps.signing.outputs.debug_keystore_mode }}
+          TEMPLATES_AVAILABLE: ${{ steps.templates.outputs.available }}
+          EXPORT_OUTCOME: ${{ steps.export_apk.outcome }}
+          RELEASE_OUTCOME: ${{ steps.publish_release.outcome }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          {
+            echo "## Android APK export status"
+            if [[ "$GODOT_AVAILABLE" != "true" ]]; then
+              echo "**APK BUILD: SKIPPED** — Godot 4.8 stable editor unavailable; no export was attempted."
+            elif [[ "$SIGNING_READY" != "true" ]]; then
+              if [[ "$BUILD_TYPE" == "release" ]]; then
+                echo "**APK BUILD: FAILED** — Release mode requires all three ANDROID_RELEASE_KEYSTORE_* secrets; no APK was produced."
+              else
+                echo "**APK BUILD: FAILED** — Debug signing configuration was not resolved; no APK was produced."
+              fi
+            elif [[ "$TEMPLATES_AVAILABLE" != "true" ]]; then
+              echo "**APK BUILD: SKIPPED** — matching Godot 4.8 Android export templates are unavailable."
+            elif [[ "$EXPORT_OUTCOME" == "success" ]]; then
+              echo "**APK BUILD: EXPORTED AND SIGNATURE-VERIFIED** — artifact upload step follows above."
+              if [[ "$EVENT_NAME" == "push" && "$BUILD_TYPE" == "release" ]]; then
+                if [[ "$RELEASE_OUTCOME" == "success" ]]; then
+                  echo "**GITHUB RELEASE: PUBLISHED** — signed APK attached to $GITHUB_REF_NAME."
+                else
+                  echo "**GITHUB RELEASE: NOT PUBLISHED** — signed APK export succeeded, but release publication did not complete."
+                fi
+              fi
+            else
+              echo "**APK BUILD: FAILED OR NOT COMPLETED** — inspect the export and artifact steps; this is not a passed build."
+            fi
+            echo ""
+            echo "This workflow does not perform a physical Android install, gameplay, thermals, or FPS smoke test."
+          } >> "$GITHUB_STEP_SUMMARY"
+ export_presets.cfg
 
           if [[ "$BUILD_TYPE" == "debug" ]]; then
             "$GODOT_BIN" --headless --path . --export-debug "Android (Compatibility)" "$apk_path"
