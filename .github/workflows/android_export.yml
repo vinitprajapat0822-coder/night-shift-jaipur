@@ -46,6 +46,7 @@ jobs:
 
       - name: Install Godot 4.8 stable editor
         id: godot
+        timeout-minutes: 10
         shell: bash
         run: |
           set -euo pipefail
@@ -187,6 +188,7 @@ jobs:
           echo "Matching Godot 4.8 stable Android export templates installed."
 
       - name: Set up JDK 17
+        timeout-minutes: 5
         if: steps.godot.outputs.available == 'true' && steps.signing.outputs.ready == 'true' && steps.templates.outputs.available == 'true'
         uses: actions/setup-java@v4
         with:
@@ -194,6 +196,7 @@ jobs:
           java-version: '17'
 
       - name: Set up Android SDK
+        timeout-minutes: 10
         if: steps.godot.outputs.available == 'true' && steps.signing.outputs.ready == 'true' && steps.templates.outputs.available == 'true'
         uses: android-actions/setup-android@v4
         with:
