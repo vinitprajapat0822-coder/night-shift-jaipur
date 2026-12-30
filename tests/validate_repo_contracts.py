@@ -250,6 +250,36 @@ def repo_files_under(*directory_names: str):
             yield from sorted(path for path in directory.rglob("*") if path.is_file())
 
 
+
+def verify_main_scene() -> None:
+    project = read_text(ROOT / "project.godot")
+    main_scene_match = re.search(
+        r'^run/main_scene="([^"]+)"$',
+        project,
+        re.MULTILINE,
+    )
+    valid_main_scene = False
+    if main_scene_match is not None:
+        scene_path = main_scene_match.group(1)
+        if scene_path.startswith(RESOURCE_PREFIX):
+            relative_path = scene_path[len(RESOURCE_PREFIX):]
+            candidate = ROOT / relative_path
+            try:
+                candidate.resolve().relative_to(ROOT.resolve())
+                valid_main_scene = (
+                    candidate.is_file()
+                    and candidate.suffix == ".tscn"
+                    and SCENE_HEADER_RE.search(read_text(candidate)) is not None
+                )
+            except ValueError:
+                valid_main_scene = False
+
+    check(
+        valid_main_scene,
+        "project.godot must define run/main_scene as an existing res:// .tscn scene",
+    )
+
+
 def verify_markers_and_resource_paths() -> None:
     roots = ("systems", "ui", "world", "tests")
     checked_files = 0
@@ -432,6 +462,7 @@ def main() -> int:
     verify_npc_schedule(parsed)
     verify_radio_contracts(parsed)
     verify_project_autoloads()
+    verify_main_scene()
     verify_markers_and_resource_paths()
     verify_scene_contracts()
     verify_export_preset_contracts()

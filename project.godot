@@ -7,6 +7,7 @@ config_version=5
 config/name="NIGHT SHIFT: JAIPUR"
 config/description="Night Shift: Rajasthan — Design Version 1.1"
 config/features=PackedStringArray("4.8")
+run/main_scene="res://world/jaipur_slice/jaipur_slice.tscn"
 
 [autoload]
 EventBus="*res://systems/event_bus.gd"
