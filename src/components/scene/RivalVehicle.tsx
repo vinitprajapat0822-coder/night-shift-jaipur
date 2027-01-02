@@ -8,6 +8,7 @@ import {
   type RapierRigidBody,
 } from '@react-three/rapier';
 import { VehicleVisual } from './VehicleVisual';
+import { WheelVisual } from './WheelVisual';
 import * as THREE from 'three';
 import {
   computeVehicleCommand,
@@ -262,14 +263,7 @@ export function RivalVehicle({ config, active, sessionId, onSnapshot }: RivalVeh
             position={[wheel.x, wheel.y - VEHICLE_TUNING.suspensionRestLength, wheel.z]}
           >
             <group ref={(node) => { spinningGroups.current[index] = node; }}>
-              <mesh rotation={[0, 0, Math.PI / 2]} castShadow receiveShadow>
-                <cylinderGeometry args={[VEHICLE_TUNING.wheelRadius, VEHICLE_TUNING.wheelRadius, VEHICLE_TUNING.wheelWidth, 20]} />
-                <meshStandardMaterial color="#07090d" roughness={0.94} metalness={0.03} />
-              </mesh>
-              <mesh rotation={[0, 0, Math.PI / 2]}>
-                <cylinderGeometry args={[0.15, 0.15, VEHICLE_TUNING.wheelWidth + 0.012, 16]} />
-                <meshStandardMaterial color="#73849a" roughness={0.32} metalness={0.86} />
-              </mesh>
+              <WheelVisual radius={VEHICLE_TUNING.wheelRadius} width={VEHICLE_TUNING.wheelWidth} />
             </group>
           </group>
         ))}

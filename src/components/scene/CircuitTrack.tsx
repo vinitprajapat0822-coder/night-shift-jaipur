@@ -45,7 +45,7 @@ function GateVisual({ gate }: { gate: TrackGate }) {
 
 export function CircuitTrack() {
   const data = useMemo(() => createCircuitMeshData(), []);
-  const textures = useMemo(() => createAsphaltTextures(128), []);
+  const textures = useMemo(() => createAsphaltTextures(256), []);
   useEffect(() => {
     textures.albedo.repeat.set(1.4, 10);
     textures.roughness.repeat.set(1.4, 10);
@@ -53,6 +53,7 @@ export function CircuitTrack() {
     return () => {
       data.roadGeometry.dispose();
       data.wallGeometry.dispose();
+      data.kerbGeometry.dispose();
       disposeAsphaltTextures(textures);
     };
   }, [data, textures]);
@@ -73,6 +74,9 @@ export function CircuitTrack() {
           side={THREE.DoubleSide}
           envMapIntensity={0.95}
         />
+      </mesh>
+      <mesh geometry={data.kerbGeometry} castShadow receiveShadow>
+        <meshStandardMaterial vertexColors roughness={0.72} metalness={0.02} />
       </mesh>
       <mesh geometry={data.wallGeometry} castShadow receiveShadow>
         <meshPhysicalMaterial

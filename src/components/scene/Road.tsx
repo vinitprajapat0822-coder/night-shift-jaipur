@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { createAsphaltTextures, disposeAsphaltTextures } from '../../materials/asphaltTextures';
 
 export function Road() {
-  const textures = useMemo(() => createAsphaltTextures(128), []);
+  const textures = useMemo(() => createAsphaltTextures(256), []);
   useEffect(() => () => disposeAsphaltTextures(textures), [textures]);
 
   return (

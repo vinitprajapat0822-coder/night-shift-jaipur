@@ -70,6 +70,7 @@ export const TRACK_GATES: readonly TrackGate[] = [
 export interface CircuitMeshData {
   roadGeometry: THREE.BufferGeometry;
   wallGeometry: THREE.BufferGeometry;
+  kerbGeometry: THREE.BufferGeometry;
   colliderVertices: Float32Array;
   colliderIndices: Uint32Array;
   centerline: THREE.Vector3[];
@@ -170,10 +171,65 @@ function createWallGeometry(curve: THREE.CatmullRomCurve3): THREE.BufferGeometry
   return geometry;
 }
 
+
+function createKerbGeometry(curve: THREE.CatmullRomCurve3): THREE.BufferGeometry {
+  const positions: number[] = [];
+  const colors: number[] = [];
+  const indices: number[] = [];
+  const halfWidth = CIRCUIT_CONFIG.roadWidth / 2;
+  const stripeColors = [new THREE.Color('#d8d0c2'), new THREE.Color('#c95366')];
+
+  for (const side of [-1, 1]) {
+    const baseVertex = positions.length / 3;
+    for (let index = 0; index <= CIRCUIT_CONFIG.sampleCount; index += 1) {
+      const progress = index / CIRCUIT_CONFIG.sampleCount;
+      const center = curve.getPointAt(progress);
+      const tangent = curve.getTangentAt(progress).setY(0).normalize();
+      const lateral = new THREE.Vector3(tangent.z, 0, -tangent.x);
+      const inner = center.clone().addScaledVector(lateral, side * (halfWidth - 0.82));
+      const outer = center.clone().addScaledVector(lateral, side * (halfWidth - 0.18));
+      const stripe = stripeColors[Math.floor(index / 5) % 2]!;
+      positions.push(
+        inner.x, 0.045, inner.z,
+        outer.x, 0.045, outer.z,
+        inner.x, 0.115, inner.z,
+        outer.x, 0.075, outer.z,
+      );
+      for (let vertex = 0; vertex < 4; vertex += 1) colors.push(stripe.r, stripe.g, stripe.b);
+    }
+
+    for (let index = 0; index < CIRCUIT_CONFIG.sampleCount; index += 1) {
+      const current = baseVertex + index * 4;
+      const next = current + 4;
+      const innerTop = current + 2;
+      const outerTop = current + 3;
+      const nextInnerTop = next + 2;
+      const nextOuterTop = next + 3;
+      const outerBottom = current + 1;
+      const nextOuterBottom = next + 1;
+      indices.push(
+        innerTop, nextInnerTop, outerTop,
+        outerTop, nextInnerTop, nextOuterTop,
+        outerBottom, outerTop, nextOuterBottom,
+        outerTop, nextOuterTop, nextOuterBottom,
+      );
+    }
+  }
+
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+  geometry.setIndex(indices);
+  geometry.computeVertexNormals();
+  geometry.computeBoundingSphere();
+  return geometry;
+}
+
 export function createCircuitMeshData(): CircuitMeshData {
   const curve = createTrackCurve();
   const roadGeometry = createRoadGeometry(curve);
   const wallGeometry = createWallGeometry(curve);
+  const kerbGeometry = createKerbGeometry(curve);
   const roadPositions = roadGeometry.getAttribute('position').array as Float32Array;
   const wallPositions = wallGeometry.getAttribute('position').array as Float32Array;
   const roadIndices = roadGeometry.index?.array as Uint32Array | Uint16Array;
@@ -193,6 +249,7 @@ export function createCircuitMeshData(): CircuitMeshData {
   return {
     roadGeometry,
     wallGeometry,
+    kerbGeometry,
     colliderVertices,
     colliderIndices,
     centerline: curve.getSpacedPoints(CIRCUIT_CONFIG.sampleCount).slice(0, CIRCUIT_CONFIG.sampleCount),

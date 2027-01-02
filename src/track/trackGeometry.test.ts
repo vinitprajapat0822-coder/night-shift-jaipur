@@ -15,6 +15,7 @@ describe('generated circuit geometry', () => {
 
     mesh.roadGeometry.dispose();
     mesh.wallGeometry.dispose();
+    mesh.kerbGeometry.dispose();
   });
 
   it('creates finite road and barrier vertices with non-empty collision buffers', () => {
@@ -23,10 +24,13 @@ describe('generated circuit geometry', () => {
     expect(mesh.wallGeometry.getAttribute('position').count).toBe((CIRCUIT_CONFIG.sampleCount + 1) * 8);
     expect(mesh.colliderVertices.length).toBeGreaterThan(0);
     expect(mesh.colliderIndices.length).toBeGreaterThan(0);
+    expect(mesh.kerbGeometry.getAttribute('position').count).toBeGreaterThan(0);
+    expect(mesh.kerbGeometry.getAttribute('color').count).toBe(mesh.kerbGeometry.getAttribute('position').count);
     expect(Array.from(mesh.colliderVertices).every(Number.isFinite)).toBe(true);
 
     mesh.roadGeometry.dispose();
     mesh.wallGeometry.dispose();
+    mesh.kerbGeometry.dispose();
   });
 
   it('keeps every collider index within the merged vertex buffer', () => {
@@ -39,6 +43,7 @@ describe('generated circuit geometry', () => {
 
     mesh.roadGeometry.dispose();
     mesh.wallGeometry.dispose();
+    mesh.kerbGeometry.dispose();
   });
 
   it('starts aligned with the vehicle spawn direction and defines three ordered checkpoints', () => {
