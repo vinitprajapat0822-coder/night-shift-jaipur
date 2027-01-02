@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useRef } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { NIGHT_SHIFT_PINK_CITY } from '../../config/nightShiftTheme';
 import { CIRCUIT_CONFIG, createTrackCurve } from '../../track/trackGeometry';

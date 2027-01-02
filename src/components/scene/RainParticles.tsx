@@ -88,7 +88,8 @@ export function RainParticles({ bodyRef, count, active, reducedMotion }: RainPar
     if (!points) return;
     const translation = bodyRef.current?.translation();
     if (translation) points.position.set(translation.x, Math.max(1, translation.y), translation.z);
-    buffers.material.uniforms.uTime.value += Math.min(delta, 0.05);
+    const timeUniform = buffers.material.uniforms.uTime;
+    if (timeUniform) timeUniform.value = Number(timeUniform.value) + Math.min(delta, 0.05);
   });
 
   return (
