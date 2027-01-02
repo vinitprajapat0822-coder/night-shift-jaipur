@@ -43,7 +43,11 @@ export class InputController {
   }
 
   private onKeyDown = (event: KeyboardEvent): void => {
-    if (CONTROLLED_KEYS.has(event.code)) event.preventDefault();
+    const target = event.target;
+    const isInteractiveUi =
+      target instanceof HTMLElement &&
+      Boolean(target.closest('button, input, select, textarea, [contenteditable="true"]'));
+    if (CONTROLLED_KEYS.has(event.code) && !isInteractiveUi) event.preventDefault();
     this.pressed.add(event.code);
   };
 

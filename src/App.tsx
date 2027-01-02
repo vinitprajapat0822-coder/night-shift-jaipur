@@ -151,7 +151,7 @@ function App() {
         <div className="panel-left">
           <span className="panel-kicker">{isDriving ? 'PHASE 01 / LIVE DRIVE' : 'DRIVING FOUNDATION'}</span>
           <strong>{isDriving ? 'PLAYER VEHICLE ONLINE' : 'THE PINK CITY IS WAKING UP'}</strong>
-          <span className="panel-subtitle">{isDriving ? 'R rear-wheel drive · Four raycast suspension wheels · Smooth chase camera' : 'Night Shift palette port · Wet-road PBR response · Procedural city blocks'}</span>
+          <span className="panel-subtitle">{isDriving ? 'RWD · Four raycast suspension wheels · Smooth chase camera' : 'Night Shift palette port · Wet-road PBR response · Procedural city blocks'}</span>
         </div>
         <div className="panel-controls">
           <label className="setting-label" htmlFor="quality-select">QUALITY</label>

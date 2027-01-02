@@ -38,8 +38,16 @@ describe('vehicle dynamics command model', () => {
 
   it('continues reverse drive while reverse input is held', () => {
     const command = computeVehicleCommand({ ...neutralInput, brake: 1 }, -3);
-    expect(command.engineForcePerWheel).toBe(-VEHICLE_TUNING.reverseForcePerDrivenWheel);
+    expect(command.engineForcePerWheel).toBeLessThan(0);
     expect(command.gear).toBe('R');
+  });
+
+  it('cuts reverse engine force at the reverse speed limit', () => {
+    const command = computeVehicleCommand(
+      { ...neutralInput, brake: 1 },
+      -VEHICLE_TUNING.maximumReverseSpeedMps - 1,
+    );
+    expect(command.engineForcePerWheel).toBe(0);
   });
 
   it('applies front steering and fades steering range as speed rises', () => {

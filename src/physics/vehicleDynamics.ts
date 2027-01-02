@@ -3,7 +3,7 @@ import type { InputSnapshot } from '../systems/input';
 export const VEHICLE_TUNING = {
   massKg: 1180,
   chassisHalfExtents: [0.78, 0.18, 1.5] as const,
-  spawnPosition: [0, 0.72, 4] as const,
+  spawnPosition: [0, 0.7, 4] as const,
   wheelRadius: 0.34,
   wheelWidth: 0.24,
   suspensionRestLength: 0.24,
@@ -19,6 +19,7 @@ export const VEHICLE_TUNING = {
   serviceBrakeForcePerWheel: 2600,
   handbrakeForcePerRearWheel: 3400,
   maximumSpeedMps: 48,
+  maximumReverseSpeedMps: 11,
   steeringAngleAtLowSpeed: 0.44,
   steeringAngleAtHighSpeed: 0.13,
   steeringFadeSpeedMps: 38,
@@ -96,7 +97,12 @@ export function computeVehicleCommand(
     if (speed > 0.75) {
       brakeForcePerWheel = brake * VEHICLE_TUNING.serviceBrakeForcePerWheel;
     } else {
-      engineForcePerWheel = -brake * VEHICLE_TUNING.reverseForcePerDrivenWheel;
+      const reverseLimiter = clamp(
+        1 - Math.max(0, Math.abs(speed) - 0.75) / VEHICLE_TUNING.maximumReverseSpeedMps,
+        0,
+        1,
+      );
+      engineForcePerWheel = -brake * VEHICLE_TUNING.reverseForcePerDrivenWheel * reverseLimiter;
     }
   } else if (throttle > 0.01) {
     // Forward throttle first releases reverse motion instead of instantly changing direction.
