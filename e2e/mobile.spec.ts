@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test';
 test('mobile garage and race controls stay within the viewport', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByText('PHYSICS READY', { exact: true })).toBeVisible();
+  await page.getByLabel('QUALITY').selectOption('low');
 
   await page.getByRole('button', { name: /ENTER GARAGE/i }).click();
   await expect(page.getByRole('heading', { name: /YOUR GARAGE/i })).toBeVisible();

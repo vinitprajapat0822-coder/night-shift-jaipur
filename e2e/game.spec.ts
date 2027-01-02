@@ -4,6 +4,7 @@ async function openReadyGame(page: Page): Promise<void> {
   await page.goto('/?debugPerf=1');
   await expect(page.getByText('PHYSICS READY', { exact: true })).toBeVisible();
   await expect(page.locator('canvas')).toBeVisible();
+  await page.getByLabel('QUALITY').selectOption('low');
 }
 
 test('home, garage purchase, upgrade and local save survive reload', async ({ page }) => {
