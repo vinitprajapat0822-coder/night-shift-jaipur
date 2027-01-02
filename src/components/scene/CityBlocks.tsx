@@ -18,10 +18,13 @@ function seeded(index: number, salt: number): number {
 
 export function CityBlocks({ count }: CityBlocksProps) {
   const meshRef = useRef<THREE.InstancedMesh>(null);
+  const windowsRef = useRef<THREE.InstancedMesh>(null);
   const scenery = useMemo(() => {
     const curve = createTrackCurve();
     const dummy = new THREE.Object3D();
     const matrices: THREE.Matrix4[] = [];
+    const windowMatrices: THREE.Matrix4[] = [];
+    const windowColors: THREE.Color[] = [];
 
     for (let index = 0; index < count; index += 1) {
       const progress = seeded(index, 1);
@@ -34,15 +37,39 @@ export function CityBlocks({ count }: CityBlocksProps) {
       const width = 2.4 + seeded(index, 4) * 4.8;
       const depth = 2.4 + seeded(index, 5) * 4.4;
 
-      dummy.position.set(
+      const buildingPosition = new THREE.Vector3(
         center.x + lateral.x * side * offset,
         height / 2 - 0.16,
         center.z + lateral.z * side * offset,
       );
+      const towardRoad = new THREE.Vector3(center.x - buildingPosition.x, 0, center.z - buildingPosition.z).normalize();
+      const facadeYaw = Math.atan2(towardRoad.x, towardRoad.z);
+      dummy.position.copy(buildingPosition);
       dummy.scale.set(width, height, depth);
-      dummy.rotation.y = Math.atan2(tangent.x, tangent.z) + (seeded(index, 6) - 0.5) * 0.2;
+      dummy.rotation.y = facadeYaw + (seeded(index, 6) - 0.5) * 0.08;
       dummy.updateMatrix();
       matrices.push(dummy.matrix.clone());
+
+      const facadeRotation = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, dummy.rotation.y, 0));
+      const facadeRight = new THREE.Vector3(1, 0, 0).applyQuaternion(facadeRotation);
+      const facadeNormal = new THREE.Vector3(0, 0, 1).applyQuaternion(facadeRotation);
+      const columns = width >= 4.6 ? 3 : 2;
+      const rows = Math.max(1, Math.min(5, Math.floor((height - 1.2) / 2.8)));
+      for (let row = 0; row < rows; row += 1) {
+        for (let column = 0; column < columns; column += 1) {
+          const horizontal = (column - (columns - 1) / 2) * Math.min(0.78, width / (columns + 1));
+          const windowPosition = buildingPosition.clone()
+            .addScaledVector(facadeRight, horizontal)
+            .addScaledVector(facadeNormal, depth / 2 + 0.018);
+          windowPosition.y = -0.16 + 1.15 + row * Math.min(2.55, (height - 2.2) / Math.max(1, rows - 1));
+          const windowScale = new THREE.Vector3(1, 1, 1);
+          const matrix = new THREE.Matrix4().compose(windowPosition, facadeRotation, windowScale);
+          windowMatrices.push(matrix);
+          windowColors.push(seeded(index + row * 13 + column * 31, 7) > 0.78
+            ? new THREE.Color('#91dfff')
+            : new THREE.Color('#ffd09a'));
+        }
+      }
     }
 
     const lamps: LampPlacement[] = [];
@@ -59,15 +86,25 @@ export function CityBlocks({ count }: CityBlocksProps) {
       });
     }
 
-    return { matrices, lamps };
+    return { matrices, windowMatrices, windowColors, lamps };
   }, [count]);
 
   useLayoutEffect(() => {
     const mesh = meshRef.current;
-    if (!mesh) return;
-    scenery.matrices.forEach((matrix, index) => mesh.setMatrixAt(index, matrix));
-    mesh.instanceMatrix.needsUpdate = true;
-    mesh.computeBoundingSphere();
+    if (mesh) {
+      scenery.matrices.forEach((matrix, index) => mesh.setMatrixAt(index, matrix));
+      mesh.instanceMatrix.needsUpdate = true;
+      mesh.computeBoundingSphere();
+    }
+    const windows = windowsRef.current;
+    if (!windows) return;
+    scenery.windowMatrices.forEach((matrix, index) => {
+      windows.setMatrixAt(index, matrix);
+      windows.setColorAt(index, scenery.windowColors[index]!);
+    });
+    windows.instanceMatrix.needsUpdate = true;
+    if (windows.instanceColor) windows.instanceColor.needsUpdate = true;
+    windows.computeBoundingSphere();
   }, [scenery]);
 
   return (
@@ -75,6 +112,21 @@ export function CityBlocks({ count }: CityBlocksProps) {
       <instancedMesh ref={meshRef} args={[undefined, undefined, count]} castShadow receiveShadow frustumCulled>
         <boxGeometry args={[1, 1, 1]} />
         <meshStandardMaterial color={NIGHT_SHIFT_PINK_CITY.skyTop} roughness={0.74} metalness={0.28} />
+      </instancedMesh>
+
+      <instancedMesh
+        ref={windowsRef}
+        args={[undefined, undefined, scenery.windowMatrices.length]}
+        frustumCulled
+      >
+        <planeGeometry args={[0.42, 0.62]} />
+        <meshStandardMaterial
+          color="#ffffff"
+          emissive="#ffad68"
+          emissiveIntensity={0.72}
+          roughness={0.48}
+          metalness={0}
+        />
       </instancedMesh>
 
       {scenery.lamps.map((lamp, index) => (

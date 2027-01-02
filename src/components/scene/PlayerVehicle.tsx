@@ -1,7 +1,7 @@
 import { useEffect, useRef, type MutableRefObject, type RefObject } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { CuboidCollider, RigidBody, useBeforePhysicsStep, useRapier, type RapierRigidBody } from '@react-three/rapier';
-import { RoundedBox } from '@react-three/drei';
+import { VehicleVisual } from './VehicleVisual';
 import * as THREE from 'three';
 import { computeVehicleCommand, VEHICLE_TUNING, WHEEL_LAYOUT, type VehicleDynamicsModifiers, type VehicleTelemetry } from '../../physics/vehicleDynamics';
 import { EMPTY_INPUT_SNAPSHOT, type InputController, type InputSnapshot } from '../../systems/input';
@@ -164,41 +164,7 @@ export function PlayerVehicle({
       <CuboidCollider args={[...VEHICLE_TUNING.chassisHalfExtents]} friction={0.8} restitution={0.02} />
 
       <group>
-        <RoundedBox args={[1.62, 0.32, 3.12]} radius={0.13} smoothness={5} position={[0, 0.01, 0]} castShadow receiveShadow>
-          <meshPhysicalMaterial
-            color={carColor}
-            metalness={0.72}
-            roughness={0.22}
-            clearcoat={1}
-            clearcoatRoughness={0.09}
-            envMapIntensity={1.35}
-          />
-        </RoundedBox>
-
-        <RoundedBox args={[1.3, 0.48, 1.52]} radius={0.16} smoothness={5} position={[0, 0.31, -0.12]} castShadow>
-          <meshPhysicalMaterial color="#101b30" metalness={0.5} roughness={0.17} clearcoat={0.85} clearcoatRoughness={0.12} />
-        </RoundedBox>
-
-        <RoundedBox args={[1.18, 0.33, 1.34]} radius={0.1} smoothness={4} position={[0, 0.34, -0.1]}>
-          <meshPhysicalMaterial color="#071421" metalness={0.2} roughness={0.08} transmission={0.08} transparent opacity={0.9} />
-        </RoundedBox>
-
-        <mesh position={[0, -0.13, 1.57]} castShadow>
-          <boxGeometry args={[1.38, 0.07, 0.13]} />
-          <meshStandardMaterial color="#07131e" metalness={0.7} roughness={0.3} />
-        </mesh>
-
-        {[-0.52, 0.52].map((x) => (
-          <mesh key={x} position={[x, 0.08, 1.58]}>
-            <boxGeometry args={[0.38, 0.09, 0.035]} />
-            <meshStandardMaterial color="#e9fbff" emissive="#b9f5ff" emissiveIntensity={2.2} />
-          </mesh>
-        ))}
-
-        <mesh position={[0, 0.06, -1.58]}>
-          <boxGeometry args={[0.94, 0.08, 0.035]} />
-          <meshStandardMaterial color="#ff315d" emissive="#ff174d" emissiveIntensity={2.1} />
-        </mesh>
+        <VehicleVisual color={carColor} accent="#72e9ff" />
 
         {WHEEL_LAYOUT.map((wheel, index) => (
           <group

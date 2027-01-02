@@ -7,7 +7,7 @@ import {
   useRapier,
   type RapierRigidBody,
 } from '@react-three/rapier';
-import { RoundedBox } from '@react-three/drei';
+import { VehicleVisual } from './VehicleVisual';
 import * as THREE from 'three';
 import {
   computeVehicleCommand,
@@ -253,40 +253,8 @@ export function RivalVehicle({ config, active, sessionId, onSnapshot }: RivalVeh
         restitution={0.02}
       />
       <group>
-        <RoundedBox
-          args={[1.62, 0.32, 3.12]}
-          radius={0.13}
-          smoothness={4}
-          position={[0, 0.01, 0]}
-          castShadow
-          receiveShadow
-        >
-          <meshPhysicalMaterial
-            color={config.color}
-            metalness={0.68}
-            roughness={0.24}
-            clearcoat={0.92}
-            clearcoatRoughness={0.12}
-            envMapIntensity={1.15}
-          />
-        </RoundedBox>
-        <RoundedBox
-          args={[1.28, 0.46, 1.48]}
-          radius={0.15}
-          smoothness={4}
-          position={[0, 0.3, -0.12]}
-          castShadow
-        >
-          <meshPhysicalMaterial color="#101b30" metalness={0.46} roughness={0.19} clearcoat={0.8} />
-        </RoundedBox>
-        <mesh position={[0, 0.12, 1.58]}>
-          <boxGeometry args={[1.18, 0.075, 0.035]} />
-          <meshStandardMaterial color="#e9fbff" emissive={config.color} emissiveIntensity={1.6} />
-        </mesh>
-        <mesh position={[0, 0.08, -1.58]}>
-          <boxGeometry args={[0.98, 0.075, 0.035]} />
-          <meshStandardMaterial color="#ff315d" emissive="#ff174d" emissiveIntensity={1.9} />
-        </mesh>
+        <VehicleVisual color={config.color} accent={config.color} />
+
         {WHEEL_LAYOUT.map((wheel, index) => (
           <group
             key={wheel.name}

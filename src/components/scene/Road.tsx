@@ -22,7 +22,6 @@ export function Road() {
           clearcoatRoughness={0.72}
         />
       </mesh>
-      <gridHelper args={[180, 90, '#25324a', '#172234']} position={[0, -0.205, 0]} />
     </group>
   );
 }
