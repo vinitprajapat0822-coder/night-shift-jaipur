@@ -102,7 +102,8 @@ export function computeVehicleCommand(
         0,
         1,
       );
-      engineForcePerWheel = -brake * VEHICLE_TUNING.reverseForcePerDrivenWheel * reverseLimiter;
+      const reverseForce = brake * VEHICLE_TUNING.reverseForcePerDrivenWheel * reverseLimiter;
+      engineForcePerWheel = reverseForce === 0 ? 0 : -reverseForce;
     }
   } else if (throttle > 0.01) {
     // Forward throttle first releases reverse motion instead of instantly changing direction.
