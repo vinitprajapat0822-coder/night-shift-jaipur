@@ -26,6 +26,7 @@
   - Opt-in frame/renderer metrics collection during an active race.
 - Added mobile-size Chromium emulation coverage for garage and race horizontal overflow, touch-control visibility, touch target dimensions and viewport containment.
 - Added an opt-in `PerformanceProbe`, enabled only by `?debugPerf=1`. It publishes a rolling frame-time estimate (average and P95) plus Three.js draw calls, triangles, points, geometry and texture counts.
+- Configured the headless CI Chromium instance to opt in to SwiftShader WebGL with `--enable-unsafe-swiftshader`; Chromium now requires this explicit flag when software WebGL fallback is used in headless tests.
 - Added Playwright browser installation, E2E execution and diagnostic artifact upload to GitHub Actions.
 - Added `tsconfig.e2e.json` to the root project references so browser tests and Playwright config are included in strict TypeScript project-build validation.
 - Updated README commands and milestone status.
@@ -33,7 +34,7 @@
 ## What the browser harness does not prove
 
 - Chromium mobile emulation is not a physical Android device and does not reproduce a specific phone's GPU, thermal behavior, memory pressure, touch latency or native browser implementation.
-- Headless Chromium under SwiftShader is not representative GPU performance.
+- Headless Chromium under SwiftShader is not representative GPU performance. The `--enable-unsafe-swiftshader` flag is scoped only to the CI test browser and is not a runtime requirement of the game.
 - Three.js `renderer.info` reports render counters and resource counts, not direct GPU time.
 - A short E2E race smoke test does not replace a complete three-lap human-driven race acceptance test.
 - Current e2e suite does not assert 60 FPS. No FPS target is claimed.

@@ -23,6 +23,7 @@ export default defineConfig({
     launchOptions: {
       args: [
         '--enable-webgl',
+        '--enable-unsafe-swiftshader',
         '--ignore-gpu-blocklist',
         '--use-gl=angle',
         '--use-angle=swiftshader-webgl',
