@@ -217,7 +217,7 @@ export function didCrossTrackGate(
   if (!(previousDistance <= 0 && currentDistance > 0)) return false;
 
   const distanceDelta = previousDistance - currentDistance;
-  if (distanceDelta <= Number.EPSILON) return false;
+  if (Math.abs(distanceDelta) <= Number.EPSILON) return false;
 
   // Evaluate the actual crossing point so fast frame movement does not distort lateral validation.
   const crossingAlpha = Math.min(1, Math.max(0, previousDistance / distanceDelta));
