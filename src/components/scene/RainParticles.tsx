@@ -6,6 +6,8 @@ import * as THREE from 'three';
 interface RainParticlesProps {
   bodyRef: RefObject<RapierRigidBody | null>;
   count: number;
+  active: boolean;
+  reducedMotion: boolean;
 }
 
 interface RainBuffers {
@@ -19,7 +21,7 @@ function seeded(index: number, salt: number): number {
   return value - Math.floor(value);
 }
 
-export function RainParticles({ bodyRef, count }: RainParticlesProps) {
+export function RainParticles({ bodyRef, count, active, reducedMotion }: RainParticlesProps) {
   const pointsRef = useRef<THREE.Points>(null);
   const buffers = useMemo<RainBuffers>(() => {
     const positions = new Float32Array(count * 3);
@@ -39,20 +41,22 @@ export function RainParticles({ bodyRef, count }: RainParticlesProps) {
   useEffect(() => () => buffers.geometry.dispose(), [buffers]);
 
   useFrame((_, delta) => {
+    if (!active || reducedMotion) return;
     const points = pointsRef.current;
     if (!points) return;
     const translation = bodyRef.current?.translation();
     if (translation) points.position.set(translation.x, Math.max(1, translation.y), translation.z);
 
     const step = Math.min(delta, 0.05);
+    const timeBucket = Math.floor(performance.now() / 1500);
     for (let index = 0; index < count; index += 1) {
       const offset = index * 3;
       buffers.positions[offset + 1] = (buffers.positions[offset + 1] ?? 0) - (buffers.fallSpeeds[index] ?? 10) * step;
       buffers.positions[offset] = (buffers.positions[offset] ?? 0) + step * 1.1;
       if ((buffers.positions[offset + 1] ?? 0) < -1) {
-        buffers.positions[offset + 1] = 12 + seeded(index, Math.floor(performance.now() / 1500) + 6) * 8;
-        buffers.positions[offset] = (seeded(index, Math.floor(performance.now() / 1500) + 8) - 0.5) * 34;
-        buffers.positions[offset + 2] = (seeded(index, Math.floor(performance.now() / 1500) + 9) - 0.5) * 34;
+        buffers.positions[offset + 1] = 12 + seeded(index, timeBucket + 6) * 8;
+        buffers.positions[offset] = (seeded(index, timeBucket + 8) - 0.5) * 34;
+        buffers.positions[offset + 2] = (seeded(index, timeBucket + 9) - 0.5) * 34;
       }
     }
     const attribute = buffers.geometry.getAttribute('position') as THREE.BufferAttribute;
@@ -60,7 +64,7 @@ export function RainParticles({ bodyRef, count }: RainParticlesProps) {
   });
 
   return (
-    <points ref={pointsRef} geometry={buffers.geometry} frustumCulled={false}>
+    <points ref={pointsRef} geometry={buffers.geometry} frustumCulled={false} visible={!reducedMotion}>
       <pointsMaterial
         color="#b9eaff"
         size={0.045}

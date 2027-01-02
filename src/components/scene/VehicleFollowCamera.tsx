@@ -10,6 +10,8 @@ interface VehicleFollowCameraProps {
   reducedMotion: boolean;
 }
 
+const CAMERA_LOOK_OFFSET = new THREE.Vector3(0, 0.8, 0);
+
 export function VehicleFollowCamera({ bodyRef, controlsRef, reducedMotion }: VehicleFollowCameraProps) {
   const camera = useThree((state) => state.camera);
   const desiredPosition = useRef(new THREE.Vector3());
@@ -44,7 +46,7 @@ export function VehicleFollowCamera({ bodyRef, controlsRef, reducedMotion }: Veh
     lookTarget.current
       .copy(chassisPosition.current)
       .addScaledVector(forward.current, cameraMode.current === 0 ? 4.2 : 6.2)
-      .add(new THREE.Vector3(0, 0.8, 0));
+      .add(CAMERA_LOOK_OFFSET);
 
     const followSpeed = reducedMotion ? 4.5 : 7.5;
     const interpolation = 1 - Math.exp(-followSpeed * Math.max(0, delta));

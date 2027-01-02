@@ -91,9 +91,16 @@ export function Scene({ quality, inputController, active, reducedMotion, onTelem
         <Road />
         <CityBlocks count={profile.buildingCount} />
         {profile.reflections && <BoundedPuddleReflector resolution={profile.reflectionResolution} />}
-        {profile.rainParticleCount > 0 && <RainParticles bodyRef={bodyRef} count={profile.rainParticleCount} />}
+        {profile.rainParticleCount > 0 && (
+          <RainParticles
+            bodyRef={bodyRef}
+            count={profile.rainParticleCount}
+            active={active}
+            reducedMotion={reducedMotion}
+          />
+        )}
 
-        <Physics gravity={[0, -9.81, 0]} timeStep={1 / 60}>
+        <Physics gravity={[0, -9.81, 0]} timeStep={1 / 60} paused={!active}>
           <RigidBody type="fixed" colliders={false}>
             <CuboidCollider args={[100, 0.2, 100]} position={[0, -0.42, 0]} friction={0.9} />
           </RigidBody>
