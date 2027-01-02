@@ -1,0 +1,104 @@
+name: NEON DRIVE Android Debug APK
+
+on:
+  push:
+    branches:
+      - feat/android-capacitor-apk
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: neon-drive-android-debug-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android-debug-apk:
+    name: Build installable Android debug APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.21.1"
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK 36
+        run: |
+          yes | sdkmanager --licenses
+          sdkmanager --install "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+
+      - name: Install pinned npm dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Commit generated dependency lockfile
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package-lock.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(android): commit verified npm lockfile [skip ci]"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
+
+      - name: TypeScript strict check
+        run: npm run typecheck
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Production web build
+        run: npm run build
+
+      - name: Generate Android platform
+        run: npx cap add android
+
+      - name: Sync bundled web application
+        run: npx cap sync android
+
+      - name: Assemble Android debug APK
+        run: cd android && ./gradlew --no-daemon --stacktrace assembleDebug
+
+      - name: Prepare APK artifact and build metadata
+        shell: bash
+        run: |
+          mkdir -p artifacts
+          cp android/app/build/outputs/apk/debug/app-debug.apk artifacts/neon-drive-debug.apk
+          cp package-lock.json artifacts/package-lock.json
+          {
+            echo "Application: NEON DRIVE"
+            echo "Application ID: com.vinit.neondrive"
+            echo "Build type: debug APK"
+            echo "Git branch: ${GITHUB_REF_NAME}"
+            echo "Source commit: ${GITHUB_SHA}"
+            echo "Node: $(node --version)"
+            echo "Java: $(java -version 2>&1 | head -n 1)"
+            echo "Capacitor CLI: $(npx cap --version)"
+            echo "Android target SDK: 36"
+            echo "Android minimum SDK: 24"
+            echo "APK SHA-256:"
+            sha256sum artifacts/neon-drive-debug.apk
+          } > artifacts/build-info.txt
+
+      - name: Upload APK and build evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: neon-drive-android-debug-${{ github.run_number }}
+          path: artifacts/
+          if-no-files-found: error
+          retention-days: 14
