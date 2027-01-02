@@ -5,6 +5,7 @@ export interface InputSnapshot {
   handbrake: boolean;
   cameraNext: boolean;
   reset: boolean;
+  resetSequence: number;
 }
 
 export type VirtualControl = 'throttle' | 'brake' | 'left' | 'right' | 'handbrake';
@@ -16,6 +17,7 @@ const EMPTY_INPUT: InputSnapshot = {
   handbrake: false,
   cameraNext: false,
   reset: false,
+  resetSequence: 0,
 };
 
 const CONTROLLED_KEYS = new Set([
@@ -32,6 +34,7 @@ export class InputController {
   private readonly pressed = new Set<string>();
   private readonly virtual = new Set<VirtualControl>();
   private resetRequested = false;
+  private resetSequence = 0;
   private cameraRequested = false;
   private previousResetKey = false;
   private previousCameraKey = false;
@@ -68,6 +71,7 @@ export class InputController {
   }
 
   requestReset(): void {
+    this.resetSequence += 1;
     this.resetRequested = true;
   }
 
@@ -83,6 +87,8 @@ export class InputController {
     const virtualSteer = Number(this.virtual.has('right')) - Number(this.virtual.has('left'));
     const stickSteer = gamepad?.axes[0] ?? 0;
     const resetKey = this.pressed.has('KeyR');
+    const keyboardReset = resetKey && !this.previousResetKey;
+    if (keyboardReset) this.resetSequence += 1;
     const cameraKey = this.pressed.has('KeyC');
 
     const snapshot: InputSnapshot = {
@@ -106,7 +112,8 @@ export class InputController {
         this.virtual.has('handbrake') ||
         Boolean(gamepad?.buttons[0]?.pressed),
       cameraNext: this.cameraRequested || (cameraKey && !this.previousCameraKey),
-      reset: this.resetRequested || (resetKey && !this.previousResetKey),
+      reset: this.resetRequested || keyboardReset,
+      resetSequence: this.resetSequence,
     };
 
     this.cameraRequested = false;

@@ -1,5 +1,5 @@
 import { memo, Suspense, useCallback, useRef, type MutableRefObject } from 'react';
-import { Canvas } from '@react-three/fiber';
+import { Canvas, useFrame } from '@react-three/fiber';
 import { CuboidCollider, Physics, RigidBody, type RapierRigidBody } from '@react-three/rapier';
 import { Environment, Lightformer, SoftShadows } from '@react-three/drei';
 import * as THREE from 'three';
@@ -29,6 +29,7 @@ interface SceneProps {
   onTelemetry: (telemetry: VehicleTelemetry) => void;
   onRaceUpdate: (state: RaceTimingState) => void;
   onLeaderboardUpdate: (rows: LeaderboardRow[]) => void;
+  onResetRaceSession: () => void;
   raceSessionId: number;
   vehicleId: string;
   carColor: string;
@@ -36,7 +37,27 @@ interface SceneProps {
   rivalPaceMultiplier: number;
 }
 
-function SceneComponent({ quality, inputController, active, reducedMotion, onTelemetry, onRaceUpdate, onLeaderboardUpdate, raceSessionId, vehicleId, carColor, performance, rivalPaceMultiplier }: SceneProps) {
+interface RaceResetBridgeProps {
+  controlsRef: MutableRefObject<InputSnapshot>;
+  active: boolean;
+  onResetRaceSession: () => void;
+}
+
+function RaceResetBridge({ controlsRef, active, onResetRaceSession }: RaceResetBridgeProps) {
+  const lastResetSequence = useRef(controlsRef.current.resetSequence);
+
+  useFrame(() => {
+    if (!active) return;
+    const nextSequence = controlsRef.current.resetSequence;
+    if (nextSequence === lastResetSequence.current) return;
+    lastResetSequence.current = nextSequence;
+    onResetRaceSession();
+  });
+
+  return null;
+}
+
+function SceneComponent({ quality, inputController, active, reducedMotion, onTelemetry, onRaceUpdate, onLeaderboardUpdate, onResetRaceSession, raceSessionId, vehicleId, carColor, performance, rivalPaceMultiplier }: SceneProps) {
   const profile = QUALITY_PROFILES[quality];
   const performanceProbeEnabled = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('debugPerf') === '1';
   const bodyRef = useRef<RapierRigidBody | null>(null);
@@ -46,7 +67,7 @@ function SceneComponent({ quality, inputController, active, reducedMotion, onTel
     onRaceUpdate(state);
   }, [onRaceUpdate]);
   const controlsRef: MutableRefObject<InputSnapshot> = useRef({
-    throttle: 0, brake: 0, steer: 0, handbrake: false, cameraNext: false, reset: false,
+    throttle: 0, brake: 0, steer: 0, handbrake: false, cameraNext: false, reset: false, resetSequence: 0,
   });
 
   return (
@@ -66,6 +87,11 @@ function SceneComponent({ quality, inputController, active, reducedMotion, onTel
     >
       <Suspense fallback={null}>
         <PerformanceProbe enabled={performanceProbeEnabled && active} />
+        <RaceResetBridge
+          controlsRef={controlsRef}
+          active={active}
+          onResetRaceSession={onResetRaceSession}
+        />
         <color attach="background" args={[NIGHT_SHIFT_PINK_CITY.skyTop]} />
         <fog attach="fog" args={[NIGHT_SHIFT_PINK_CITY.fog, 30, 125]} />
         <ambientLight intensity={NIGHT_SHIFT_PINK_CITY.ambientIntensity} color={NIGHT_SHIFT_PINK_CITY.ambient} />

@@ -185,6 +185,19 @@ function App() {
     setLeaderboard(next);
   }, []);
 
+  const handleResetRaceSession = useCallback(() => {
+    const nextRaceKey = createRaceKey();
+    setRaceKey(nextRaceKey);
+    settledRaceKeyRef.current = null;
+    setRaceResult(null);
+    previousRaceStatusRef.current = 'ready';
+    setRaceState(createInitialRaceState());
+    const initialLeaderboard = createInitialLeaderboard();
+    leaderboardSnapshotRef.current = initialLeaderboard;
+    setLeaderboard(initialLeaderboard);
+    setRaceSessionId((currentSession) => currentSession + 1);
+  }, []);
+
   const startDrive = () => {
     const nextRaceKey = createRaceKey();
     settledRaceKeyRef.current = null;
@@ -264,6 +277,7 @@ function App() {
           onTelemetry={handleTelemetry}
           onRaceUpdate={handleRaceUpdate}
           onLeaderboardUpdate={handleLeaderboardUpdate}
+          onResetRaceSession={handleResetRaceSession}
           raceSessionId={raceSessionId}
           vehicleId={selectedVehicleId}
           carColor={selectedVehicle.color}
