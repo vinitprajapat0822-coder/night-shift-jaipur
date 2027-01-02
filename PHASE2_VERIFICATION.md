@@ -16,19 +16,21 @@
 - Forward-only gate crossing with lateral tolerance.
 - Race state machine requires start line, checkpoint 1, checkpoint 2, checkpoint 3, then finish line.
 - Three-lap target with elapsed race time, last lap, best lap and finish state.
-- Vehicle reset returns the race timer to the ready state.
+- Vehicle reset returns the race timer to the ready state; starting a fresh race session resets vehicle pose/velocities and internal lap state.
 - Spawn position is behind the start/finish line and aligned with the circuit direction.
+- Gate lateral tolerance is evaluated at the interpolated gate-plane crossing point, avoiding false misses when the vehicle moves laterally between rendered frames.
+- Instanced city buildings and practical streetlights are placed around the actual circuit.
 - Unit tests for lap sequencing, best-lap tracking, forward/reverse gate crossing, lateral bounds, and generated collision geometry.
 
 ## Automated acceptance evidence
 
 | Check | Evidence | Result |
 |---|---|---|
-| Strict TypeScript | GitHub Actions run #18 | PASS |
-| Unit tests | Vitest, four test files | PASS — 25 tests (10 vehicle, 8 race/gate, 4 geometry, 3 store) |
-| Production build | GitHub Actions run #18 | PASS — Vite transformed 586 modules |
-| Push workflow | [Run #17](https://github.com/vinitprajapat0822-coder/night-shift-jaipur/actions/runs/53247658333) | PASS |
-| Pull-request workflow | [Run #18](https://github.com/vinitprajapat0822-coder/night-shift-jaipur/actions/runs/53247663577) | PASS |
+| Strict TypeScript | GitHub Actions PR run #31 | PASS |
+| Unit tests | Vitest, four test files | PASS — 26 tests (10 vehicle, 9 race/gate, 4 geometry, 3 store) |
+| Production build | GitHub Actions PR run #31 | PASS — Vite transformed 586 modules |
+| Push workflow | [Run #30](https://github.com/vinitprajapat0822-coder/night-shift-jaipur/actions/runs/53248064022) | Pending final status |
+| Pull-request workflow | [Run #31](https://github.com/vinitprajapat0822-coder/night-shift-jaipur/actions/runs/53248068656) | PASS |
 | Geometry vertex/index validation | `src/track/trackGeometry.test.ts` | PASS — finite buffers, valid triangle indices, closed centerline and start direction |
 | Browser driving | Live browser controls and collision inspection | Not run — browser session required |
 | Phone controls | Touch/pointer driving on a physical device | Not run — device session required |
@@ -44,14 +46,15 @@
 
 ## CI evidence
 
-- Validated implementation commit: `fcf75d65f09049f3e5194a95a7d0f937aae5478e`.
-- GitHub Actions: push run #17 and pull-request run #18; both succeeded.
-- Node.js 22.24.0 / npm 10.9.9.
+- Validated source commit: `9ecf3c074a205510582085696ffa36fad8bcdaa8`.
+- GitHub Actions PR workflow: [run #31](https://github.com/vinitprajapat0822-coder/night-shift-jaipur/actions/runs/53248068656), job `164898693975` — SUCCESS.
+- GitHub Actions push workflow: [run #30](https://github.com/vinitprajapat0822-coder/night-shift-jaipur/actions/runs/53248064022) — final status separately checked.
+- Runner: Node.js 22.24.0 / npm 10.9.9.
 - Dependency installation: 123 packages.
-- TypeScript strict check: PASS.
-- Vitest: 4 files, 25 tests passed.
+- Strict TypeScript check: PASS.
+- Vitest: 4 test files, 26 tests passed.
 - Production build: PASS; 586 modules transformed; Vite build completed.
 
 ## Release gate
 
-The Phase 2 source, race-state, and geometry-buffer CI gates are green. Browser driving through all three checkpoints and three laps, physical Android touch testing, and representative-device FPS profiling remain manual acceptance tasks. These are not represented as completed by CI.
+The Phase 2 source, race-state, gate-intersection and geometry-buffer CI gates are green on commit `9ecf3c074a205510582085696ffa36fad8bcdaa8`. Browser driving through all checkpoints and three laps, physical Android touch testing, and representative-device FPS/GPU profiling remain manual acceptance tasks. These have not been executed in this workflow and are not represented as completed.
