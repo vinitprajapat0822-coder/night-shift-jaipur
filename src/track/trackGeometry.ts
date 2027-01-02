@@ -232,18 +232,26 @@ export function createCircuitMeshData(): CircuitMeshData {
   const kerbGeometry = createKerbGeometry(curve);
   const roadPositions = roadGeometry.getAttribute('position').array as Float32Array;
   const wallPositions = wallGeometry.getAttribute('position').array as Float32Array;
+  const kerbPositions = kerbGeometry.getAttribute('position').array as Float32Array;
   const roadIndices = roadGeometry.index?.array as Uint32Array | Uint16Array;
   const wallIndices = wallGeometry.index?.array as Uint32Array | Uint16Array;
+  const kerbIndices = kerbGeometry.index?.array as Uint32Array | Uint16Array;
   const roadVertexCount = roadPositions.length / 3;
+  const wallVertexCount = wallPositions.length / 3;
 
-  const colliderVertices = new Float32Array(roadPositions.length + wallPositions.length);
+  const colliderVertices = new Float32Array(roadPositions.length + wallPositions.length + kerbPositions.length);
   colliderVertices.set(roadPositions, 0);
   colliderVertices.set(wallPositions, roadPositions.length);
+  colliderVertices.set(kerbPositions, roadPositions.length + wallPositions.length);
 
-  const colliderIndices = new Uint32Array(roadIndices.length + wallIndices.length);
+  const colliderIndices = new Uint32Array(roadIndices.length + wallIndices.length + kerbIndices.length);
   colliderIndices.set(roadIndices, 0);
   for (let index = 0; index < wallIndices.length; index += 1) {
     colliderIndices[roadIndices.length + index] = (wallIndices[index] ?? 0) + roadVertexCount;
+  }
+  for (let index = 0; index < kerbIndices.length; index += 1) {
+    colliderIndices[roadIndices.length + wallIndices.length + index] =
+      (kerbIndices[index] ?? 0) + roadVertexCount + wallVertexCount;
   }
 
   return {
