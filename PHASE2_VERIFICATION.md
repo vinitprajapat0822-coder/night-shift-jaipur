@@ -26,11 +26,11 @@
 
 | Check | Evidence | Result |
 |---|---|---|
-| Strict TypeScript | GitHub Actions PR run #35 | PASS |
+| Strict TypeScript | GitHub Actions PR run #37 | PASS |
 | Unit tests | Vitest, four test files | PASS — 26 tests (10 vehicle, 9 race/gate, 4 geometry, 3 store) |
-| Production build | GitHub Actions PR run #35 | PASS — Vite transformed 586 modules |
-| Push workflow | [Run #34](https://github.com/vinitprajapat0822-coder/night-shift-jaipur/actions/runs/53248185152) | PASS |
-| Pull-request workflow | [Run #35](https://github.com/vinitprajapat0822-coder/night-shift-jaipur/actions/runs/53248188706) | PASS |
+| Production build | GitHub Actions PR run #37 | PASS — Vite transformed 586 modules |
+| Push workflow | [Run #36](https://github.com/vinitprajapat0822-coder/night-shift-jaipur/actions/runs/53248272525) | PASS |
+| Pull-request workflow | [Run #37](https://github.com/vinitprajapat0822-coder/night-shift-jaipur/actions/runs/53248277405) | PASS |
 | Geometry vertex/index validation | `src/track/trackGeometry.test.ts` | PASS — finite buffers, valid triangle indices, closed centerline and start direction |
 | Browser driving | Live browser controls and collision inspection | Not run — browser session required |
 | Phone controls | Touch/pointer driving on a physical device | Not run — device session required |
@@ -46,9 +46,10 @@
 
 ## CI evidence
 
-- Final validated branch commit: `e55b3d23c88bcfb7be1bd3bcfd6be6b67cc58c74`.
-- GitHub Actions PR workflow: [run #35](https://github.com/vinitprajapat0822-coder/night-shift-jaipur/actions/runs/53248188706), job `164899078198` — SUCCESS.
-- GitHub Actions push workflow: [run #34](https://github.com/vinitprajapat0822-coder/night-shift-jaipur/actions/runs/53248185152) — SUCCESS.
+- Validated gameplay implementation commit: `e55b3d23c88bcfb7be1bd3bcfd6be6b67cc58c74`.
+- Final documentation-updated feature-branch head: `525475afb3dceec08f6a9568194c6a10ef4ddc28`.
+- GitHub Actions PR workflow: [run #37](https://github.com/vinitprajapat0822-coder/night-shift-jaipur/actions/runs/53248277405) — SUCCESS.
+- GitHub Actions push workflow: [run #36](https://github.com/vinitprajapat0822-coder/night-shift-jaipur/actions/runs/53248272525) — SUCCESS.
 - Runner: Node.js 22.24.0 / npm 10.9.9.
 - Dependency installation: 123 packages.
 - Strict TypeScript check: PASS.
@@ -57,4 +58,4 @@
 
 ## Release gate
 
-The Phase 2 source, race-state, gate-intersection and geometry-buffer CI gates are green on final branch commit `e55b3d23c88bcfb7be1bd3bcfd6be6b67cc58c74`. Browser driving through all checkpoints and three laps, physical Android touch testing, and representative-device FPS/GPU profiling remain manual acceptance tasks. These have not been executed in this workflow and are not represented as completed.
+The Phase 2 source, race-state, gate-intersection and geometry-buffer CI gates are green on implementation commit `e55b3d23c88bcfb7be1bd3bcfd6be6b67cc58c74`; the documentation-updated final branch head `525475afb3dceec08f6a9568194c6a10ef4ddc28` also passed both push run #36 and pull-request run #37. Browser driving through all checkpoints and three laps, physical Android touch testing, and representative-device FPS/GPU profiling remain manual acceptance tasks. These have not been executed in this workflow and are not represented as completed.
