@@ -109,6 +109,7 @@ export function Scene({ quality, inputController, active, reducedMotion, onTelem
           <RivalFleet
             playerBodyRef={bodyRef}
             playerRaceStateRef={playerRaceStateRef}
+            controlsRef={controlsRef}
             active={active}
             sessionId={raceSessionId}
             onLeaderboardUpdate={onLeaderboardUpdate}

@@ -58,3 +58,14 @@ describe('race leaderboard', () => {
     expect(rows[1]?.id).toBe('rival');
   });
 });
+
+
+describe('race reset pulse', () => {
+  it('detects a reset request once and does not repeat while held', async () => {
+    const { isResetPulse } = await import('./rivalRace');
+    expect(isResetPulse(true, false)).toBe(true);
+    expect(isResetPulse(true, true)).toBe(false);
+    expect(isResetPulse(false, true)).toBe(false);
+    expect(isResetPulse(true, false)).toBe(true);
+  });
+});

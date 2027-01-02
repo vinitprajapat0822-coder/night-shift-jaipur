@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState, type MutableRefObject, type R
 import { useFrame } from '@react-three/fiber';
 import type { RapierRigidBody } from '@react-three/rapier';
 import { findNearestTrackProgress, RIVAL_CONFIGS } from '../../ai/rivalDriver';
+import { isResetPulse } from '../../ai/rivalRace';
+import type { InputSnapshot } from '../../systems/input';
 import {
   buildLeaderboard,
   createInitialRivalSnapshots,
@@ -14,6 +16,7 @@ import { RivalVehicle } from './RivalVehicle';
 interface RivalFleetProps {
   playerBodyRef: RefObject<RapierRigidBody | null>;
   playerRaceStateRef: MutableRefObject<RaceTimingState>;
+  controlsRef: MutableRefObject<InputSnapshot>;
   active: boolean;
   sessionId: number;
   onLeaderboardUpdate: (rows: LeaderboardRow[]) => void;
@@ -22,18 +25,21 @@ interface RivalFleetProps {
 export function RivalFleet({
   playerBodyRef,
   playerRaceStateRef,
+  controlsRef,
   active,
   sessionId,
   onLeaderboardUpdate,
 }: RivalFleetProps) {
   const snapshots = useRef<CompetitorSnapshot[]>(createInitialRivalSnapshots());
   const previousPlayerStatus = useRef(playerRaceStateRef.current.status);
+  const previousReset = useRef(false);
   const leaderboardClock = useRef(0);
   const [resetSequence, setResetSequence] = useState(0);
 
   useEffect(() => {
     snapshots.current = createInitialRivalSnapshots();
     previousPlayerStatus.current = playerRaceStateRef.current.status;
+    previousReset.current = false;
     leaderboardClock.current = 0;
   }, [sessionId]);
 
@@ -51,7 +57,9 @@ export function RivalFleet({
     const playerRace = playerRaceStateRef.current;
     const previousStatus = previousPlayerStatus.current;
 
-    if (active && playerRace.status === 'ready' && previousStatus !== 'ready') {
+    const resetRequested = isResetPulse(controlsRef.current.reset, previousReset.current);
+    previousReset.current = controlsRef.current.reset;
+    if (active && (resetRequested || (playerRace.status === 'ready' && previousStatus !== 'ready'))) {
       snapshots.current = createInitialRivalSnapshots();
       setResetSequence((value) => value + 1);
     }

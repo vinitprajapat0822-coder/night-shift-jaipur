@@ -67,3 +67,8 @@ export function buildLeaderboard(
     })
     .map(({ competitor }, index) => ({ ...competitor, place: index + 1 }));
 }
+
+/** Returns true only on the rising edge of a one-frame reset request. */
+export function isResetPulse(currentReset: boolean, previousReset: boolean): boolean {
+  return currentReset && !previousReset;
+}
