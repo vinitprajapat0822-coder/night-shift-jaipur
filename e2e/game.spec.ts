@@ -65,7 +65,9 @@ test('race screen exposes rivals, timer and explicit race controls', async ({ pa
   await page.getByRole('button', { name: 'AUDIO · ON' }).click();
   await expect(page.getByRole('button', { name: 'AUDIO · OFF' })).toBeVisible();
 
-  await page.getByRole('button', { name: 'RESET · R' }).click();
+  const resetButton = page.getByRole('button', { name: 'RESET · R' });
+  await resetButton.focus();
+  await resetButton.press('Enter');
   await expect(page.getByText('CROSS THE START LINE TO BEGIN', { exact: true })).toBeVisible();
 
   await page.getByRole('button', { name: 'EXIT RACE' }).click();

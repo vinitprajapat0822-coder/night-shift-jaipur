@@ -14,6 +14,7 @@ import { PlayerVehicle } from './scene/PlayerVehicle';
 import { RivalFleet } from './scene/RivalFleet';
 import { VehicleFollowCamera } from './scene/VehicleFollowCamera';
 import { PerformanceProbe } from './scene/PerformanceProbe';
+import { ProceduralNightEnvironment } from './scene/ProceduralNightEnvironment';
 import { QUALITY_PROFILES, type QualityLevel } from '../config/quality';
 import { NIGHT_SHIFT_PINK_CITY } from '../config/nightShiftTheme';
 import type { InputController, InputSnapshot } from '../systems/input';
@@ -101,8 +102,8 @@ function SceneComponent({ quality, inputController, active, reducedMotion, onTel
           intensity={2.15}
           color={NIGHT_SHIFT_PINK_CITY.coolFill}
           castShadow={profile.shadows}
-          shadow-mapSize-width={1024}
-          shadow-mapSize-height={1024}
+          shadow-mapSize-width={profile.shadowMapSize}
+          shadow-mapSize-height={profile.shadowMapSize}
           shadow-camera-left={-42}
           shadow-camera-right={42}
           shadow-camera-top={52}
@@ -111,16 +112,23 @@ function SceneComponent({ quality, inputController, active, reducedMotion, onTel
         />
         <pointLight position={[-5, 3, -4]} intensity={18} color={NIGHT_SHIFT_PINK_CITY.violetAccent} distance={24} />
         <pointLight position={[5, 2, -8]} intensity={12} color={NIGHT_SHIFT_PINK_CITY.cyanAccent} distance={22} />
+        <ProceduralNightEnvironment />
         <Environment resolution={64} background={false}>
           <Lightformer form="rect" intensity={2.1} color={NIGHT_SHIFT_PINK_CITY.coolFill} position={[0, 6, -12]} scale={[16, 5, 1]} />
           <Lightformer form="rect" intensity={1.5} color={NIGHT_SHIFT_PINK_CITY.cyanAccent} position={[-8, 2, 2]} rotation={[0, Math.PI / 2, 0]} scale={[8, 3, 1]} />
           <Lightformer form="rect" intensity={1.2} color={NIGHT_SHIFT_PINK_CITY.violetAccent} position={[8, 3, -3]} rotation={[0, -Math.PI / 2, 0]} scale={[8, 3, 1]} />
         </Environment>
-        {profile.shadows && <SoftShadows size={18} samples={8} focus={0.25} />}
+        {profile.shadows && <SoftShadows size={18} samples={profile.softShadowSamples} focus={0.25} />}
 
         <Road />
         <CityBlocks count={profile.buildingCount} />
-        {profile.reflections && <BoundedPuddleReflector resolution={profile.reflectionResolution} active={active} />}
+        {profile.reflections && (
+          <BoundedPuddleReflector
+            resolution={profile.reflectionResolution}
+            updateIntervalMs={profile.reflectionUpdateIntervalMs}
+            active={active}
+          />
+        )}
         {profile.rainParticleCount > 0 && (
           <RainParticles
             bodyRef={bodyRef}
