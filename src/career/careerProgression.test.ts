@@ -31,6 +31,12 @@ describe('career progression', () => {
     expect(save.ownedVehicleIds).toEqual(['neon-s1', 'volt-gt']);
     expect(save.selectedVehicleId).toBe('neon-s1');
     expect(save.selectedEventId).toBe('rookie-night-run');
+    const migrated = sanitizeCareerSave({
+      ...DEFAULT_CAREER_SAVE,
+      wins: 2,
+      selectedEventId: 'pink-city-grand-prix',
+    });
+    expect(migrated.selectedEventId).toBe('midnight-sprint');
     expect(getUpgradeLevels(save, 'volt-gt')).toEqual({ engine: 3, tyres: 0, handling: 1 });
     expect(save.settledRaceIds).toEqual(['a', 'b']);
   });

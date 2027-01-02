@@ -165,9 +165,13 @@ export function sanitizeCareerSave(value: unknown): CareerSave {
     ? source.selectedVehicleId as VehicleId
     : 'neon-s1';
   const knownEvents = CAREER_EVENTS.map((event) => event.id);
-  const selectedEventId = knownEvents.includes(source.selectedEventId as CareerEventId)
-    ? source.selectedEventId as CareerEventId
-    : 'rookie-night-run';
+  const wins = asSafeInteger(source.wins);
+  const selectedCandidate = knownEvents.includes(source.selectedEventId as CareerEventId)
+    ? CAREER_EVENTS.find((event) => event.id === source.selectedEventId)
+    : undefined;
+  const selectedEventId = selectedCandidate && wins >= selectedCandidate.requiredWins
+    ? selectedCandidate.id
+    : [...CAREER_EVENTS].reverse().find((event) => wins >= event.requiredWins)?.id ?? 'rookie-night-run';
   const rawUpgrades = source.upgrades && typeof source.upgrades === 'object' ? source.upgrades : {};
   const upgrades: CareerSave['upgrades'] = {};
 
@@ -181,7 +185,6 @@ export function sanitizeCareerSave(value: unknown): CareerSave {
     ? source.settledRaceIds.filter((id): id is string => typeof id === 'string' && id.trim().length > 0).slice(-80)
     : [];
 
-  const wins = asSafeInteger(source.wins);
   const podiums = Math.max(wins, asSafeInteger(source.podiums));
   const bestPlace = source.bestPlace === null || source.bestPlace === undefined
     ? null

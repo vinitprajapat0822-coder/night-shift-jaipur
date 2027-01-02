@@ -1,7 +1,8 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { RigidBody, TrimeshCollider } from '@react-three/rapier';
 import * as THREE from 'three';
 import { CIRCUIT_CONFIG, createCircuitMeshData, TRACK_GATES, type TrackGate } from '../../track/trackGeometry';
+import { createAsphaltTextures, disposeAsphaltTextures } from '../../materials/asphaltTextures';
 
 function GateVisual({ gate }: { gate: TrackGate }) {
   const heading = Math.atan2(gate.forward.x, gate.forward.z);
@@ -44,16 +45,31 @@ function GateVisual({ gate }: { gate: TrackGate }) {
 
 export function CircuitTrack() {
   const data = useMemo(() => createCircuitMeshData(), []);
+  const textures = useMemo(() => createAsphaltTextures(128), []);
+  useEffect(() => {
+    textures.albedo.repeat.set(1.4, 10);
+    textures.roughness.repeat.set(1.4, 10);
+    textures.normal.repeat.set(1.4, 10);
+    return () => {
+      data.roadGeometry.dispose();
+      data.wallGeometry.dispose();
+      disposeAsphaltTextures(textures);
+    };
+  }, [data, textures]);
 
   return (
     <>
       <mesh geometry={data.roadGeometry} receiveShadow>
         <meshPhysicalMaterial
-          color="#252a31"
-          roughness={0.57}
-          metalness={0.12}
-          clearcoat={0.28}
-          clearcoatRoughness={0.42}
+          color="#ffffff"
+          map={textures.albedo}
+          roughnessMap={textures.roughness}
+          normalMap={textures.normal}
+          normalScale={[0.18, 0.18]}
+          roughness={0.78}
+          metalness={0.1}
+          clearcoat={0.2}
+          clearcoatRoughness={0.56}
           side={THREE.DoubleSide}
           envMapIntensity={0.95}
         />

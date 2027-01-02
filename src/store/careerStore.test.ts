@@ -29,6 +29,16 @@ describe('careerStore actions', () => {
     expect(useCareerStore.getState().save.selectedVehicleId).toBe('volt-gt');
   });
 
+  it('does not allow selection of a locked event until its win threshold is met', () => {
+    useCareerStore.getState().selectEvent('midnight-sprint');
+    expect(useCareerStore.getState().save.selectedEventId).toBe('rookie-night-run');
+    useCareerStore.setState((state) => ({
+      save: { ...state.save, wins: 1 },
+    }));
+    useCareerStore.getState().selectEvent('midnight-sprint');
+    expect(useCareerStore.getState().save.selectedEventId).toBe('midnight-sprint');
+  });
+
   it('settles a race through one store action and rejects duplicates', () => {
     const store = useCareerStore.getState();
     expect(store.completeRace('idempotent-1', 'rookie-night-run', 1)).toBe(400);
