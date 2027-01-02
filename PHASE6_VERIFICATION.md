@@ -8,7 +8,7 @@
 
 - Repository: `vinitprajapat0822-coder/night-shift-jaipur`.
 - Feature branch: `neon-drive-bmw-career`.
-- Phase 6 implementation snapshot: `c9762af551e748aec1d4c8265f3607058c59dbc3`.
+- Phase 6 implementation snapshot: `6960c03a2905a491f7ff1f7ed929a6ac864564e2`.
 - Existing PR #4 remains open/draft and targets `neon-drive-phase0`, not `main`.
 - Original Godot `main` is out of scope and remains untouched.
 - No runtime or development dependencies were added.
@@ -27,8 +27,8 @@
 
 ## Exact-head CI evidence
 
-- Push workflow: [run #66](https://github.com/vinitprajapat0822-coder/night-shift-jaipur/actions/runs/53255353832) — SUCCESS on `c9762af551e748aec1d4c8265f3607058c59dbc3`.
-- Pull-request workflow: [run #67](https://github.com/vinitprajapat0822-coder/night-shift-jaipur/actions/runs/53255357401) — SUCCESS on the same head.
+- Push workflow: [run #72](https://github.com/vinitprajapat0822-coder/night-shift-jaipur/actions/runs/53255587997) — SUCCESS on `6960c03a2905a491f7ff1f7ed929a6ac864564e2`.
+- Pull-request workflow: [run #73](https://github.com/vinitprajapat0822-coder/night-shift-jaipur/actions/runs/53255592457) — SUCCESS on the same head.
 - Both jobs completed dependency installation, strict TypeScript validation, unit tests and production build successfully.
 - This evidence is code/CI validation only. It does not certify browser acceptance, visual artifact quality, device stability or any FPS target.
 
