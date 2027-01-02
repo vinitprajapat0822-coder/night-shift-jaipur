@@ -24,12 +24,12 @@
 
 | Check | Evidence | Result |
 |---|---|---|
-| Strict TypeScript | GitHub Actions run #16 | PASS |
-| Unit tests | Vitest, geometry + race state + Phase 1 tests | PASS — 3 files before geometry-buffer additions |
-| Production build | GitHub Actions run #16 | PASS — Vite transformed 586 modules |
-| Push workflow | [Run #15](https://github.com/vinitprajapat0822-coder/night-shift-jaipur/actions/runs/53247534184) | PASS |
-| Pull-request workflow | [Run #16](https://github.com/vinitprajapat0822-coder/night-shift-jaipur/actions/runs/53247540391) | PASS |
-| Geometry vertex/index validation | `src/track/trackGeometry.test.ts` | Pending next exact-head CI |
+| Strict TypeScript | GitHub Actions run #18 | PASS |
+| Unit tests | Vitest, four test files | PASS — 25 tests (10 vehicle, 8 race/gate, 4 geometry, 3 store) |
+| Production build | GitHub Actions run #18 | PASS — Vite transformed 586 modules |
+| Push workflow | [Run #17](https://github.com/vinitprajapat0822-coder/night-shift-jaipur/actions/runs/53247658333) | PASS |
+| Pull-request workflow | [Run #18](https://github.com/vinitprajapat0822-coder/night-shift-jaipur/actions/runs/53247663577) | PASS |
+| Geometry vertex/index validation | `src/track/trackGeometry.test.ts` | PASS — finite buffers, valid triangle indices, closed centerline and start direction |
 | Browser driving | Live browser controls and collision inspection | Not run — browser session required |
 | Phone controls | Touch/pointer driving on a physical device | Not run — device session required |
 | Performance | FPS/GPU/CPU profiling at quality presets | Not measured |
@@ -42,6 +42,16 @@
 - Road uses the current PBR surface model. Bounded planar reflections, true volumetric fog and GPU particles remain deferred.
 - A green CI run validates compilation, tests and build; it does not prove vehicle handling quality or 60 FPS on a phone.
 
+## CI evidence
+
+- Validated implementation commit: `fcf75d65f09049f3e5194a95a7d0f937aae5478e`.
+- GitHub Actions: push run #17 and pull-request run #18; both succeeded.
+- Node.js 22.24.0 / npm 10.9.9.
+- Dependency installation: 123 packages.
+- TypeScript strict check: PASS.
+- Vitest: 4 files, 25 tests passed.
+- Production build: PASS; 586 modules transformed; Vite build completed.
+
 ## Release gate
 
-Exact-head CI must pass with geometry-buffer tests included. Browser driving through all three checkpoints and three laps, physical Android touch testing, and representative-device FPS profiling remain manual acceptance tasks.
+The Phase 2 source, race-state, and geometry-buffer CI gates are green. Browser driving through all three checkpoints and three laps, physical Android touch testing, and representative-device FPS profiling remain manual acceptance tasks. These are not represented as completed by CI.
