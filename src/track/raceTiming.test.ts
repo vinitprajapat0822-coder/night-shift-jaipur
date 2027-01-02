@@ -88,4 +88,18 @@ describe('circuit gate crossing', () => {
     expect(TRACK_GATES[0]?.kind).toBe('start');
     expect(TRACK_GATES.slice(1).every((gate) => gate.kind === 'checkpoint')).toBe(true);
   });
+
+  it('measures lateral position at the actual gate-plane intersection', () => {
+    const gate = {
+      index: 99,
+      kind: 'start' as const,
+      label: 'TEST GATE',
+      progress: 0,
+      center: { x: 0, y: 0, z: 0 },
+      forward: { x: 0, z: 1 },
+    };
+    // The frame endpoint is outside the gate, but the segment crosses inside it.
+    expect(didCrossTrackGate({ x: 0, z: -2 }, { x: 5, z: 2 }, gate, 3)).toBe(true);
+    expect(didCrossTrackGate({ x: 5, z: -2 }, { x: 9, z: 2 }, gate, 3)).toBe(false);
+  });
 });

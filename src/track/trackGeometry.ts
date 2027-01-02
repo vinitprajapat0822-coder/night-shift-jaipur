@@ -216,8 +216,18 @@ export function didCrossTrackGate(
 
   if (!(previousDistance <= 0 && currentDistance > 0)) return false;
 
+  const distanceDelta = previousDistance - currentDistance;
+  if (distanceDelta <= Number.EPSILON) return false;
+
+  // Evaluate the actual crossing point so fast frame movement does not distort lateral validation.
+  const crossingAlpha = Math.min(1, Math.max(0, previousDistance / distanceDelta));
+  const crossingX = previous.x + (current.x - previous.x) * crossingAlpha;
+  const crossingZ = previous.z + (current.z - previous.z) * crossingAlpha;
+  const crossingOffsetX = crossingX - gate.center.x;
+  const crossingOffsetZ = crossingZ - gate.center.z;
+
   const lateralX = gate.forward.z;
   const lateralZ = -gate.forward.x;
-  const lateralDistance = Math.abs(currentOffsetX * lateralX + currentOffsetZ * lateralZ);
+  const lateralDistance = Math.abs(crossingOffsetX * lateralX + crossingOffsetZ * lateralZ);
   return lateralDistance <= maximumLateralDistance;
 }

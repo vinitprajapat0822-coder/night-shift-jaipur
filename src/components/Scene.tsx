@@ -75,8 +75,7 @@ export function Scene({ quality, inputController, active, reducedMotion, onTelem
         {profile.shadows && <SoftShadows size={18} samples={8} focus={0.25} />}
 
         <Road />
-        <group position={[48, -0.15, 0]}><CityBlocks count={profile.buildingCount} /></group>
-        <group position={[-48, -0.15, 0]}><CityBlocks count={profile.buildingCount} /></group>
+        <CityBlocks count={profile.buildingCount} />
 
         <Physics gravity={[0, -9.81, 0]} timeStep={1 / 60}>
           <RigidBody type="fixed" colliders={false}>
