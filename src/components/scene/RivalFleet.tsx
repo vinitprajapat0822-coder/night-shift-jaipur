@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type MutableRefObject, type RefObject } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type MutableRefObject, type RefObject } from 'react';
 import { useFrame } from '@react-three/fiber';
 import type { RapierRigidBody } from '@react-three/rapier';
 import { findNearestTrackProgress, RIVAL_CONFIGS } from '../../ai/rivalDriver';
@@ -20,6 +20,7 @@ interface RivalFleetProps {
   active: boolean;
   sessionId: number;
   onLeaderboardUpdate: (rows: LeaderboardRow[]) => void;
+  rivalPaceMultiplier: number;
 }
 
 export function RivalFleet({
@@ -29,6 +30,7 @@ export function RivalFleet({
   active,
   sessionId,
   onLeaderboardUpdate,
+  rivalPaceMultiplier,
 }: RivalFleetProps) {
   const snapshots = useRef<CompetitorSnapshot[]>(createInitialRivalSnapshots());
   const previousPlayerStatus = useRef(playerRaceStateRef.current.status);
@@ -91,10 +93,14 @@ export function RivalFleet({
   });
 
   const childSessionId = sessionId * 1000 + resetSequence;
+  const rivalConfigs = useMemo(
+    () => RIVAL_CONFIGS.map((config) => ({ ...config, cruiseSpeedMps: config.cruiseSpeedMps * rivalPaceMultiplier })),
+    [rivalPaceMultiplier],
+  );
 
   return (
     <>
-      {RIVAL_CONFIGS.map((config) => (
+      {rivalConfigs.map((config) => (
         <RivalVehicle
           key={config.id}
           config={config}

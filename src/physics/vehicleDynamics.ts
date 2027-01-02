@@ -33,6 +33,27 @@ export const WHEEL_LAYOUT = [
   { name: 'rear-right', x: 0.74, y: -0.12, z: -1.02, axle: 'rear' },
 ] as const;
 
+
+export interface VehicleDynamicsModifiers {
+  engineScale: number;
+  maximumSpeedScale: number;
+  gripScale: number;
+  steeringScale: number;
+  massScale: number;
+}
+
+export const DEFAULT_VEHICLE_MODIFIERS: VehicleDynamicsModifiers = {
+  engineScale: 1,
+  maximumSpeedScale: 1,
+  gripScale: 1,
+  steeringScale: 1,
+  massScale: 1,
+};
+
+function safeScale(value: number): number {
+  return clamp(Number.isFinite(value) ? value : 1, 0.65, 1.55);
+}
+
 export interface VehicleCommand {
   engineForcePerWheel: number;
   brakeForcePerWheel: number;
@@ -77,16 +98,22 @@ export function getGearAndRpm(speedKmh: number, throttle = 0): { gear: string; r
 export function computeVehicleCommand(
   input: Pick<InputSnapshot, 'throttle' | 'brake' | 'steer' | 'handbrake'>,
   signedForwardSpeedMps: number,
+  modifiers: VehicleDynamicsModifiers = DEFAULT_VEHICLE_MODIFIERS,
 ): VehicleCommand {
   const throttle = clampUnit(input.throttle);
   const brake = clampUnit(input.brake);
   const steer = clamp(input.steer, -1, 1);
   const speed = Number.isFinite(signedForwardSpeedMps) ? signedForwardSpeedMps : 0;
   const speedKmh = Math.abs(speed) * 3.6;
+  const engineScale = safeScale(modifiers.engineScale);
+  const maximumSpeedScale = safeScale(modifiers.maximumSpeedScale);
+  const steeringScale = safeScale(modifiers.steeringScale);
+  const speedLimit = VEHICLE_TUNING.maximumSpeedMps * maximumSpeedScale;
   const speedRatio = clamp(Math.abs(speed) / VEHICLE_TUNING.steeringFadeSpeedMps, 0, 1);
-  const steeringRange =
+  const steeringRange = (
     VEHICLE_TUNING.steeringAngleAtLowSpeed -
-    (VEHICLE_TUNING.steeringAngleAtLowSpeed - VEHICLE_TUNING.steeringAngleAtHighSpeed) * speedRatio;
+    (VEHICLE_TUNING.steeringAngleAtLowSpeed - VEHICLE_TUNING.steeringAngleAtHighSpeed) * speedRatio
+  ) * steeringScale;
   const steeringAngle = steer * steeringRange;
 
   let engineForcePerWheel = 0;
@@ -101,15 +128,15 @@ export function computeVehicleCommand(
         0,
         1,
       );
-      const reverseForce = brake * VEHICLE_TUNING.reverseForcePerDrivenWheel * reverseLimiter;
+      const reverseForce = brake * VEHICLE_TUNING.reverseForcePerDrivenWheel * engineScale * reverseLimiter;
       engineForcePerWheel = reverseForce === 0 ? 0 : -reverseForce;
     }
   } else if (throttle > 0.01) {
     if (speed < -0.75) {
       brakeForcePerWheel = throttle * VEHICLE_TUNING.serviceBrakeForcePerWheel;
     } else {
-      const speedLimiter = clamp(1 - Math.max(0, speed) / VEHICLE_TUNING.maximumSpeedMps, 0, 1);
-      engineForcePerWheel = throttle * VEHICLE_TUNING.engineForcePerDrivenWheel * speedLimiter;
+      const speedLimiter = clamp(1 - Math.max(0, speed) / speedLimit, 0, 1);
+      engineForcePerWheel = throttle * VEHICLE_TUNING.engineForcePerDrivenWheel * engineScale * speedLimiter;
     }
   }
 

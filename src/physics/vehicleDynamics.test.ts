@@ -63,6 +63,24 @@ describe('vehicle dynamics command model', () => {
     expect(command.handbrakeForcePerRearWheel).toBe(VEHICLE_TUNING.handbrakeForcePerRearWheel);
   });
 
+
+  it('applies bounded garage engine, speed, grip and steering modifiers', () => {
+    const tuned = computeVehicleCommand(
+      { ...neutralInput, throttle: 1, steer: 1 },
+      0,
+      { engineScale: 1.2, maximumSpeedScale: 1.1, gripScale: 1.15, steeringScale: 1.1, massScale: 1 },
+    );
+    expect(tuned.engineForcePerWheel).toBeCloseTo(VEHICLE_TUNING.engineForcePerDrivenWheel * 1.2);
+    expect(tuned.steeringAngle).toBeCloseTo(VEHICLE_TUNING.steeringAngleAtLowSpeed * 1.1);
+
+    const atTunedLimit = computeVehicleCommand(
+      { ...neutralInput, throttle: 1 },
+      VEHICLE_TUNING.maximumSpeedMps * 1.1,
+      { engineScale: 1.2, maximumSpeedScale: 1.1, gripScale: 1.15, steeringScale: 1.1, massScale: 1 },
+    );
+    expect(atTunedLimit.engineForcePerWheel).toBe(0);
+  });
+
   it('maps speed bands to stable gear and RPM values', () => {
     expect(getGearAndRpm(10).gear).toBe('1');
     expect(getGearAndRpm(40).gear).toBe('2');

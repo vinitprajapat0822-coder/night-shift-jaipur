@@ -3,7 +3,7 @@ import { useFrame } from '@react-three/fiber';
 import { CuboidCollider, RigidBody, useBeforePhysicsStep, useRapier, type RapierRigidBody } from '@react-three/rapier';
 import { RoundedBox } from '@react-three/drei';
 import * as THREE from 'three';
-import { computeVehicleCommand, VEHICLE_TUNING, WHEEL_LAYOUT, type VehicleTelemetry } from '../../physics/vehicleDynamics';
+import { computeVehicleCommand, VEHICLE_TUNING, WHEEL_LAYOUT, type VehicleDynamicsModifiers, type VehicleTelemetry } from '../../physics/vehicleDynamics';
 import { EMPTY_INPUT_SNAPSHOT, type InputController, type InputSnapshot } from '../../systems/input';
 
 interface PlayerVehicleProps {
@@ -13,6 +13,8 @@ interface PlayerVehicleProps {
   active: boolean;
   onTelemetry: (telemetry: VehicleTelemetry) => void;
   sessionId: number;
+  performance: VehicleDynamicsModifiers;
+  carColor: string;
 }
 
 export function PlayerVehicle({
@@ -22,6 +24,8 @@ export function PlayerVehicle({
   active,
   onTelemetry,
   sessionId,
+  performance,
+  carColor,
 }: PlayerVehicleProps) {
   const { world, rapier } = useRapier();
   const vehicleRef = useRef<ReturnType<typeof world.createVehicleController> | null>(null);
@@ -53,8 +57,8 @@ export function PlayerVehicle({
       vehicle.setWheelSuspensionRelaxation(index, VEHICLE_TUNING.suspensionRelaxation);
       vehicle.setWheelMaxSuspensionForce(index, VEHICLE_TUNING.maxSuspensionForce);
       vehicle.setWheelMaxSuspensionTravel(index, VEHICLE_TUNING.maxSuspensionTravel);
-      vehicle.setWheelFrictionSlip(index, VEHICLE_TUNING.tireFrictionSlip);
-      vehicle.setWheelSideFrictionStiffness(index, VEHICLE_TUNING.sideFrictionStiffness);
+      vehicle.setWheelFrictionSlip(index, VEHICLE_TUNING.tireFrictionSlip * performance.gripScale);
+      vehicle.setWheelSideFrictionStiffness(index, VEHICLE_TUNING.sideFrictionStiffness * performance.gripScale);
     }
 
     vehicleRef.current = vehicle;
@@ -62,7 +66,7 @@ export function PlayerVehicle({
       vehicle.free();
       vehicleRef.current = null;
     };
-  }, [bodyRef, world]);
+  }, [bodyRef, performance.gripScale, world]);
 
   useEffect(() => {
     const chassis = bodyRef.current;
@@ -92,7 +96,7 @@ export function PlayerVehicle({
       chassis.wakeUp();
     }
 
-    const command = computeVehicleCommand(input, vehicle.currentVehicleSpeed());
+    const command = computeVehicleCommand(input, vehicle.currentVehicleSpeed(), performance);
     for (let index = 0; index < vehicle.numWheels(); index += 1) {
       const isFront = index < 2;
       const isRear = !isFront;
@@ -130,7 +134,7 @@ export function PlayerVehicle({
     if (telemetryClock.current >= VEHICLE_TUNING.telemetryIntervalSeconds) {
       telemetryClock.current = 0;
       const speed = vehicle.currentVehicleSpeed();
-      const command = computeVehicleCommand(controlsRef.current, speed);
+      const command = computeVehicleCommand(controlsRef.current, speed, performance);
       let groundedWheels = 0;
       for (let index = 0; index < vehicle.numWheels(); index += 1) {
         if (vehicle.wheelIsInContact(index)) groundedWheels += 1;
@@ -151,7 +155,7 @@ export function PlayerVehicle({
       position={VEHICLE_TUNING.spawnPosition}
       type="dynamic"
       colliders={false}
-      mass={VEHICLE_TUNING.massKg}
+      mass={VEHICLE_TUNING.massKg * performance.massScale}
       linearDamping={0.035}
       angularDamping={0.9}
       canSleep={false}
@@ -162,7 +166,7 @@ export function PlayerVehicle({
       <group>
         <RoundedBox args={[1.62, 0.32, 3.12]} radius={0.13} smoothness={5} position={[0, 0.01, 0]} castShadow receiveShadow>
           <meshPhysicalMaterial
-            color="#13b9db"
+            color={carColor}
             metalness={0.72}
             roughness={0.22}
             clearcoat={1}

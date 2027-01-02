@@ -52,6 +52,17 @@ Gear and RPM are HUD estimates, not a simulated gearbox. The player vehicle is g
 
 The circuit geometry uses one static triangle mesh rather than hundreds of separate rigid bodies. Lap progression is based on crossing the expected gate in order, not just proximity to a checkpoint.
 
+## Phase 3 — handling, audio and wet-night visual pass
+
+- Vehicle dynamics now accept bounded performance modifiers for engine force, maximum speed, tire grip and steering authority; Phase 5 garage tuning consumes the same interface.
+- Ground asphalt uses deterministic procedural albedo, roughness and tangent-space normal textures. Albedo is tagged sRGB; roughness and normal data remain linear.
+- A single bounded Three.js `Reflector` puddle patch is enabled on medium/high quality. Low quality disables the reflection pass.
+- Rain uses one pooled `THREE.Points` buffer with deterministic initial positions and a quality-bounded particle count. It is CPU-updated in-place, not a GPU particle simulation.
+- Engine tone is synthesized with Web Audio oscillators after the user starts a race; it uses no third-party sound samples and can be muted.
+- Existing ACES filmic tone mapping, procedural Lightformer lighting and quality-gated soft shadows remain active.
+
+Phase 3 limits: this is a visual/handling backfill, not a full seven-pillar sign-off. No external HDRI image is included; there is no depth-aware raymarched volumetric fog or final LUT color-grade pass. The rain field is pooled CPU-updated points, not a GPU particle framework. The bounded reflector runs every render at a capped 256/384 texture resolution on medium/high and still requires representative-device profiling.
+
 ## Phase 4 — AI rivals and race order
 
 - Three deterministic rival cars share the existing Rapier raycast-vehicle physics model; each has its own dynamic chassis, suspension rays, steering and wheel visuals.
@@ -63,6 +74,16 @@ The circuit geometry uses one static triangle mesh rather than hundreds of separ
 - AI decisions run from refs and the physics-step hook; per-frame driving state is not stored in Zustand or React state.
 
 Phase 4 boundaries: this is spline-following circuit AI, not traffic simulation. Dynamic overtaking, collision avoidance, rubber-banding, strategic blocking, damage and career rewards are not implemented. The original generic car geometry is retained; no licensed vehicle model is claimed.
+
+## Phase 5 — garage, tuning and career progression
+
+- Garage screen offers three original generic vehicle setups: NEON S1, VOLT GT and APEX RS. These use the existing procedural car body with different performance profiles and paint colours; they are not unique GLTF body models or licensed BMW assets.
+- Vehicle unlocks are purchased with in-game credits earned by completing races.
+- Powertrain, tyre compound and steering-kit upgrades have three levels each and apply directly to the player car's Rapier controller modifiers.
+- Rookie Night Run is open at the start. Midnight Sprint unlocks after one career win; Pink City Grand Prix unlocks after three wins. Event tier scales rival target pace.
+- Race completion awards an event payout plus a placement bonus. The completion ledger stores recent race IDs so duplicate finish callbacks do not award credits twice.
+- Credits, owned vehicles, selected setup, upgrades and career results persist in this browser's local storage. There is no account sync, server save or cross-device restore.
+- A finish panel displays placement and career credits; the next race can be started from the result panel.
 
 ## Controls
 
@@ -91,21 +112,21 @@ No package lockfile is fabricated. Generate and review one in a network-enabled 
 
 ## Seven visual quality pillars
 
-| Pillar | Current Phase 2 state |
+| Pillar | Current state |
 |---|---|
-| PBR materials | Automotive clearcoat, wet-road response and track surface material |
+| PBR materials | Procedural asphalt albedo/roughness/normal maps with color-space handling; automotive clearcoat |
 | Soft shadows | Drei SoftShadows, quality-gated |
-| HDRI lighting | Procedural Lightformer environment; external HDRI not yet used |
-| Planar reflections | Not implemented |
-| Volumetric fog | Distance fog only |
-| Particle systems | Not implemented |
-| Color grading | ACES filmic tone mapping; final grade deferred |
+| HDRI lighting | Procedural Lightformer environment; external HDRI still pending |
+| Planar reflections | One bounded Reflector puddle, medium/high only |
+| Volumetric fog | Distance fog only; true volumetric/raymarched fog pending |
+| Particle systems | Pooled CPU-updated rain points; GPU particle simulation pending |
+| Color grading | ACES filmic tone mapping; final LUT/color-grade pass pending |
 
 ## Later milestones
 
-- Phase 3: still pending — track-handling pass, audio, particles, bounded wet-road reflections and stronger visual polish.
-- Phase 4: implemented on this feature branch — three spline-following AI rivals, independent lap/checkpoint state and a live four-car leaderboard.
-- Phase 5: garage, tuning, unlocks and career progression.
-- Phase 6: optimization, accessibility, mobile device profiling and release packaging.
+- Phase 3: code backfill implemented — handling modifiers, procedural engine tone, bounded reflections, rain points and asphalt PBR maps. True volumetric fog, external HDRI and final LUT grading remain pending.
+- Phase 4: implemented — three spline-following AI rivals, independent lap/checkpoint state and a live four-car leaderboard.
+- Phase 5: implemented — local career save, garage, vehicle unlocks, three upgrade tracks, event tiers and race rewards.
+- Phase 6: remaining — browser playtest, physical Android testing, draw-call/GPU/CPU profiling, measured 60 FPS evaluation and release packaging.
 
-See `PHASE2_VERIFICATION.md` for the exact checks and remaining device-level validation.
+See `PHASE3_VERIFICATION.md`, `PHASE4_VERIFICATION.md` and `PHASE5_VERIFICATION.md` for implementation scope and acceptance evidence.

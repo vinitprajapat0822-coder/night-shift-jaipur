@@ -4,6 +4,8 @@ import { CuboidCollider, Physics, RigidBody, type RapierRigidBody } from '@react
 import { Environment, Lightformer, SoftShadows } from '@react-three/drei';
 import * as THREE from 'three';
 import { CityBlocks } from './scene/CityBlocks';
+import { BoundedPuddleReflector } from './scene/BoundedPuddleReflector';
+import { RainParticles } from './scene/RainParticles';
 import { Road } from './scene/Road';
 import { CircuitTrack } from './scene/CircuitTrack';
 import { RaceProgressTracker } from './scene/RaceProgressTracker';
@@ -14,7 +16,7 @@ import { VehicleFollowCamera } from './scene/VehicleFollowCamera';
 import { QUALITY_PROFILES, type QualityLevel } from '../config/quality';
 import { NIGHT_SHIFT_PINK_CITY } from '../config/nightShiftTheme';
 import type { InputController, InputSnapshot } from '../systems/input';
-import type { VehicleTelemetry } from '../physics/vehicleDynamics';
+import type { VehicleDynamicsModifiers, VehicleTelemetry } from '../physics/vehicleDynamics';
 import { createInitialRaceState, type RaceTimingState } from '../track/raceTiming';
 import type { LeaderboardRow } from '../ai/rivalRace';
 
@@ -27,9 +29,13 @@ interface SceneProps {
   onRaceUpdate: (state: RaceTimingState) => void;
   onLeaderboardUpdate: (rows: LeaderboardRow[]) => void;
   raceSessionId: number;
+  vehicleId: string;
+  carColor: string;
+  performance: VehicleDynamicsModifiers;
+  rivalPaceMultiplier: number;
 }
 
-export function Scene({ quality, inputController, active, reducedMotion, onTelemetry, onRaceUpdate, onLeaderboardUpdate, raceSessionId }: SceneProps) {
+export function Scene({ quality, inputController, active, reducedMotion, onTelemetry, onRaceUpdate, onLeaderboardUpdate, raceSessionId, vehicleId, carColor, performance, rivalPaceMultiplier }: SceneProps) {
   const profile = QUALITY_PROFILES[quality];
   const bodyRef = useRef<RapierRigidBody | null>(null);
   const playerRaceStateRef = useRef(createInitialRaceState());
@@ -84,6 +90,8 @@ export function Scene({ quality, inputController, active, reducedMotion, onTelem
 
         <Road />
         <CityBlocks count={profile.buildingCount} />
+        {profile.reflections && <BoundedPuddleReflector resolution={profile.reflectionResolution} />}
+        {profile.rainParticleCount > 0 && <RainParticles bodyRef={bodyRef} count={profile.rainParticleCount} />}
 
         <Physics gravity={[0, -9.81, 0]} timeStep={1 / 60}>
           <RigidBody type="fixed" colliders={false}>
@@ -92,12 +100,15 @@ export function Scene({ quality, inputController, active, reducedMotion, onTelem
           <CircuitTrack />
           <PhysicsReady />
           <PlayerVehicle
+            key={vehicleId}
             bodyRef={bodyRef}
             controlsRef={controlsRef}
             inputController={inputController}
             active={active}
             onTelemetry={onTelemetry}
             sessionId={raceSessionId}
+            performance={performance}
+            carColor={carColor}
           />
           <RaceProgressTracker
             bodyRef={bodyRef}
@@ -113,6 +124,7 @@ export function Scene({ quality, inputController, active, reducedMotion, onTelem
             active={active}
             sessionId={raceSessionId}
             onLeaderboardUpdate={onLeaderboardUpdate}
+            rivalPaceMultiplier={rivalPaceMultiplier}
           />
         </Physics>
         <VehicleFollowCamera bodyRef={bodyRef} controlsRef={controlsRef} reducedMotion={reducedMotion} />

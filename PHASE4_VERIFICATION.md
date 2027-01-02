@@ -23,8 +23,8 @@
 - This is deterministic circuit-following AI, not general traffic AI.
 - Dynamic overtaking, collision-avoidance planning, blocking, rubber-banding, damage, race penalties, career progression and online multiplayer are not included.
 - The visual car geometry remains original generic geometry, not a licensed BMW model.
-- Phase 3 visual/handling work is still pending; Phase 4 does not claim Phase 3 is complete.
-- Seven-pillar scene audit remains unchanged from Phase 2: PBR-style clearcoat is present; quality-gated soft shadows are present; lighting uses procedural Lightformers rather than an external HDRI; bounded planar reflections and GPU particles are not implemented; fog is distance fog, not true volumetric fog; ACES tone mapping is active, with final color grade pending.
+- Phase 3 received a bounded code backfill in the later Phase 5 delivery; its remaining true-volumetric-fog, external-HDRI and final-grade gaps are recorded in `PHASE3_VERIFICATION.md`.
+- The later Phase 3 backfill adds asphalt PBR maps, one bounded quality-gated reflector and pooled CPU-updated rain points. External HDRI, true volumetric fog/GPU particles and final LUT grading remain outstanding; see `PHASE3_VERIFICATION.md`.
 - No browser playtest, Android physical-device test, GPU/CPU profiling or measured 60 FPS result is claimed.
 
 ## Acceptance evidence
