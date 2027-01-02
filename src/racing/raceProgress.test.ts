@@ -1,12 +1,33 @@
 import { describe, expect, it } from 'vitest';
-import { CIRCUIT_GATES, crossesTrackGate } from './circuit';
+import { CIRCUIT_GATES, createTrackCollisionSegments, crossesTrackGate, sampleCircuit } from './circuit';
 import {
   advanceRaceAtGate, createInitialRaceProgress, formatRaceTime,
   getNextGateLabel, tickRaceProgress,
 } from './raceProgress';
 
+describe('circuit geometry', () => {
+  it('starts with a forward tangent aligned to the vehicle approach', () => {
+    const start = sampleCircuit(0);
+    expect(start.x).toBe(16);
+    expect(start.z).toBe(-14);
+    expect(start.tx).toBeCloseTo(0, 6);
+    expect(start.tz).toBeCloseTo(1, 6);
+  });
+
+  it('creates finite collision segments around the full loop', () => {
+    const segments = createTrackCollisionSegments(96);
+    expect(segments).toHaveLength(96);
+    expect(segments.every((segment) =>
+      Number.isFinite(segment.x) &&
+      Number.isFinite(segment.z) &&
+      Number.isFinite(segment.yaw) &&
+      segment.halfLength > 0
+    )).toBe(true);
+  });
+});
+
 describe('circuit gate crossing', () => {
-  const start = CIRCUIT_GATES[0];
+  const start = CIRCUIT_GATES[0]!;
   it('counts a forward crossing through the start gate', () => {
     expect(crossesTrackGate({ x: start.x, z: start.z - 2 }, { x: start.x, z: start.z + 2 }, start)).toBe(true);
   });
