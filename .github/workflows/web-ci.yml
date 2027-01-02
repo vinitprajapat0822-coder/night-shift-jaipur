@@ -18,9 +18,9 @@ concurrency:
 
 jobs:
   validate:
-    name: Typecheck, tests and production build
+    name: Typecheck, unit tests, build and browser acceptance
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 35
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -41,3 +41,20 @@ jobs:
 
       - name: Production build
         run: npm run build
+
+      - name: Install Playwright Chromium and Linux dependencies
+        run: npx playwright install --with-deps chromium
+
+      - name: Browser acceptance tests
+        run: npm run test:e2e
+
+      - name: Upload Playwright report and failure artifacts
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: neon-drive-playwright-${{ github.run_number }}
+          path: |
+            playwright-report/
+            test-results/
+          if-no-files-found: ignore
+          retention-days: 14

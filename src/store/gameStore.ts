@@ -17,7 +17,9 @@ interface GameStore {
 export const useGameStore = create<GameStore>((set) => ({
   screen: 'home',
   quality: 'medium',
-  reducedMotion: false,
+  reducedMotion: typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches,
   physicsReady: false,
   setScreen: (screen) => set({ screen }),
   setQuality: (quality) => set({ quality }),
