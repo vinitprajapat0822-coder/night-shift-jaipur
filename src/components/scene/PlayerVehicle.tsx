@@ -1,5 +1,6 @@
 import { useEffect, useRef, type MutableRefObject, type RefObject } from 'react';
-import { CuboidCollider, RigidBody, useBeforePhysicsStep, useFrame, useRapier, type RapierRigidBody } from '@react-three/rapier';
+import { useFrame } from '@react-three/fiber';
+import { CuboidCollider, RigidBody, useBeforePhysicsStep, useRapier, type RapierRigidBody } from '@react-three/rapier';
 import { RoundedBox } from '@react-three/drei';
 import * as THREE from 'three';
 import { computeVehicleCommand, VEHICLE_TUNING, WHEEL_LAYOUT, type VehicleTelemetry } from '../../physics/vehicleDynamics';
@@ -32,7 +33,7 @@ export function PlayerVehicle({
 
     const vehicle = world.createVehicleController(chassis);
     vehicle.indexUpAxis = 1;
-    vehicle.setIndexForwardAxis(2);
+    vehicle.indexForwardAxis = 2;
 
     WHEEL_LAYOUT.forEach((wheel) => {
       vehicle.addWheel(
@@ -105,11 +106,11 @@ export function PlayerVehicle({
 
       steeringGroup.position.set(
         wheel.x,
-        wheel.y - vehicle.wheelSuspensionLength(index),
+        wheel.y - (vehicle.wheelSuspensionLength(index) ?? VEHICLE_TUNING.suspensionRestLength),
         wheel.z,
       );
-      steeringGroup.rotation.y = vehicle.wheelSteering(index);
-      spinningGroup.rotation.x = vehicle.wheelRotation(index);
+      steeringGroup.rotation.y = vehicle.wheelSteering(index) ?? 0;
+      spinningGroup.rotation.x = vehicle.wheelRotation(index) ?? 0;
     }
 
     telemetryClock.current += delta;

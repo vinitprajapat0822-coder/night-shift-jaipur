@@ -68,7 +68,7 @@ export function getGearAndRpm(speedKmh: number, throttle = 0): { gear: string; r
     { gear: '4', low: 88, high: 128 },
     { gear: '5', low: 128, high: 172 },
   ];
-  const selected = ranges.find((range) => speed < range.high) ?? ranges[ranges.length - 1];
+  const selected = ranges.find((range) => speed < range.high) ?? { gear: '5', low: 128, high: 172 };
   const progress = clamp((speed - selected.low) / (selected.high - selected.low), 0, 1);
   const rpm = Math.round(clamp(900 + progress * 5600 + clampUnit(throttle) * 250, 900, 7200));
   return { gear: selected.gear, rpm };

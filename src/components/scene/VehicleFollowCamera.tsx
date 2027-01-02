@@ -1,6 +1,6 @@
 import { useRef, type MutableRefObject, type RefObject } from 'react';
-import { useFrame, type RapierRigidBody } from '@react-three/rapier';
-import { useThree } from '@react-three/fiber';
+import { useFrame, useThree } from '@react-three/fiber';
+import type { RapierRigidBody } from '@react-three/rapier';
 import * as THREE from 'three';
 import type { InputSnapshot } from '../../systems/input';
 
