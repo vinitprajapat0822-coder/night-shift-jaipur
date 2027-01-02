@@ -3,21 +3,38 @@ export interface InputSnapshot {
   brake: number;
   steer: number;
   handbrake: boolean;
-  nitro: boolean;
   cameraNext: boolean;
+  reset: boolean;
 }
+
+export type VirtualControl = 'throttle' | 'brake' | 'left' | 'right' | 'handbrake';
 
 const EMPTY_INPUT: InputSnapshot = {
   throttle: 0,
   brake: 0,
   steer: 0,
   handbrake: false,
-  nitro: false,
   cameraNext: false,
+  reset: false,
 };
 
+const CONTROLLED_KEYS = new Set([
+  'KeyW', 'KeyA', 'KeyS', 'KeyD',
+  'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+  'Space', 'KeyC', 'KeyR',
+]);
+
+function clamp(value: number, minimum: number, maximum: number): number {
+  return Math.min(maximum, Math.max(minimum, value));
+}
+
 export class InputController {
-  private pressed = new Set<string>();
+  private readonly pressed = new Set<string>();
+  private readonly virtual = new Set<VirtualControl>();
+  private resetRequested = false;
+  private cameraRequested = false;
+  private previousResetKey = false;
+  private previousCameraKey = false;
 
   constructor(private readonly target: Window = window) {
     this.target.addEventListener('keydown', this.onKeyDown);
@@ -26,6 +43,7 @@ export class InputController {
   }
 
   private onKeyDown = (event: KeyboardEvent): void => {
+    if (CONTROLLED_KEYS.has(event.code)) event.preventDefault();
     this.pressed.add(event.code);
   };
 
@@ -35,34 +53,63 @@ export class InputController {
 
   private onBlur = (): void => {
     this.pressed.clear();
+    this.virtual.clear();
+    this.previousResetKey = false;
+    this.previousCameraKey = false;
   };
 
+  setVirtualControl(control: VirtualControl, active: boolean): void {
+    if (active) this.virtual.add(control);
+    else this.virtual.delete(control);
+  }
+
+  requestReset(): void {
+    this.resetRequested = true;
+  }
+
+  requestCameraChange(): void {
+    this.cameraRequested = true;
+  }
+
   read(): InputSnapshot {
-    const gamepad = navigator.getGamepads?.()[0];
+    const gamepad = typeof navigator !== 'undefined' ? navigator.getGamepads?.()[0] : null;
     const keyboardSteer =
       Number(this.pressed.has('KeyD') || this.pressed.has('ArrowRight')) -
       Number(this.pressed.has('KeyA') || this.pressed.has('ArrowLeft'));
+    const virtualSteer = Number(this.virtual.has('right')) - Number(this.virtual.has('left'));
     const stickSteer = gamepad?.axes[0] ?? 0;
+    const resetKey = this.pressed.has('KeyR');
+    const cameraKey = this.pressed.has('KeyC');
 
-    return {
+    const snapshot: InputSnapshot = {
       throttle: Number(
         this.pressed.has('KeyW') ||
         this.pressed.has('ArrowUp') ||
+        this.virtual.has('throttle') ||
         Boolean(gamepad?.buttons[7]?.pressed),
       ),
       brake: Number(
         this.pressed.has('KeyS') ||
         this.pressed.has('ArrowDown') ||
+        this.virtual.has('brake') ||
         Boolean(gamepad?.buttons[6]?.pressed),
       ),
-      steer: Math.abs(stickSteer) > 0.12 ? stickSteer : keyboardSteer,
-      handbrake: this.pressed.has('Space'),
-      nitro:
-        this.pressed.has('ShiftLeft') ||
-        this.pressed.has('ShiftRight') ||
+      steer: Math.abs(stickSteer) > 0.12
+        ? clamp(stickSteer, -1, 1)
+        : clamp(keyboardSteer + virtualSteer, -1, 1),
+      handbrake:
+        this.pressed.has('Space') ||
+        this.virtual.has('handbrake') ||
         Boolean(gamepad?.buttons[0]?.pressed),
-      cameraNext: this.pressed.has('KeyC'),
+      cameraNext: this.cameraRequested || (cameraKey && !this.previousCameraKey),
+      reset: this.resetRequested || (resetKey && !this.previousResetKey),
     };
+
+    this.cameraRequested = false;
+    this.resetRequested = false;
+    this.previousCameraKey = cameraKey;
+    this.previousResetKey = resetKey;
+    return snapshot;
   }
 
   dispose(): void {
@@ -70,6 +117,7 @@ export class InputController {
     this.target.removeEventListener('keyup', this.onKeyUp);
     this.target.removeEventListener('blur', this.onBlur);
     this.pressed.clear();
+    this.virtual.clear();
   }
 }
 

@@ -1,33 +1,44 @@
-import { Suspense } from 'react';
+import { Suspense, useRef, type MutableRefObject } from 'react';
 import { Canvas } from '@react-three/fiber';
-import { Physics } from '@react-three/rapier';
+import { Physics, type RapierRigidBody } from '@react-three/rapier';
 import { Environment, Lightformer, SoftShadows } from '@react-three/drei';
 import * as THREE from 'three';
 import { CityBlocks } from './scene/CityBlocks';
 import { Road } from './scene/Road';
-import { ShowcaseCar } from './scene/ShowcaseCar';
 import { PhysicsReady } from './scene/PhysicsReady';
+import { PlayerVehicle } from './scene/PlayerVehicle';
+import { VehicleFollowCamera } from './scene/VehicleFollowCamera';
 import { QUALITY_PROFILES, type QualityLevel } from '../config/quality';
 import { NIGHT_SHIFT_PINK_CITY } from '../config/nightShiftTheme';
+import type { InputController, InputSnapshot } from '../systems/input';
+import type { VehicleTelemetry } from '../physics/vehicleDynamics';
 
 interface SceneProps {
   quality: QualityLevel;
+  inputController: InputController | null;
+  active: boolean;
+  reducedMotion: boolean;
+  onTelemetry: (telemetry: VehicleTelemetry) => void;
 }
 
-export function Scene({ quality }: SceneProps) {
+export function Scene({ quality, inputController, active, reducedMotion, onTelemetry }: SceneProps) {
   const profile = QUALITY_PROFILES[quality];
+  const bodyRef = useRef<RapierRigidBody | null>(null);
+  const controlsRef: MutableRefObject<InputSnapshot> = useRef({
+    throttle: 0, brake: 0, steer: 0, handbrake: false, cameraNext: false, reset: false,
+  });
 
   return (
     <Canvas
       shadows={profile.shadows}
       dpr={profile.dpr}
-      camera={{ position: [5.8, 4.2, 8.5], fov: 42, near: 0.1, far: 120 }}
+      camera={{ position: [0, 3.8, -3.8], fov: 54, near: 0.1, far: 180 }}
       gl={{ antialias: true, powerPreference: 'high-performance', alpha: false }}
       onCreated={({ gl, scene }) => {
         gl.shadowMap.enabled = profile.shadows;
         gl.shadowMap.type = THREE.PCFSoftShadowMap;
         gl.toneMapping = THREE.ACESFilmicToneMapping;
-        gl.toneMappingExposure = 1.15;
+        gl.toneMappingExposure = 1.12;
         scene.background = new THREE.Color(NIGHT_SHIFT_PINK_CITY.skyTop);
       }}
     >
@@ -61,8 +72,15 @@ export function Scene({ quality }: SceneProps) {
         <CityBlocks count={profile.buildingCount} />
         <Physics gravity={[0, -9.81, 0]} timeStep={1 / 60}>
           <PhysicsReady />
-          <ShowcaseCar />
+          <PlayerVehicle
+            bodyRef={bodyRef}
+            controlsRef={controlsRef}
+            inputController={inputController}
+            active={active}
+            onTelemetry={onTelemetry}
+          />
         </Physics>
+        <VehicleFollowCamera bodyRef={bodyRef} controlsRef={controlsRef} reducedMotion={reducedMotion} />
       </Suspense>
     </Canvas>
   );
