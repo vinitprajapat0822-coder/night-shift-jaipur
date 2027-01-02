@@ -224,3 +224,81 @@ h1 span { color: #6ceaff; text-shadow: 0 0 35px rgba(0,217,255,.2); }
 @media (prefers-reduced-motion: reduce) {
   .speed-card, .race-actions button, .touch-control { transition: none !important; }
 }
+
+
+/* Phase 2 circuit race HUD */
+.race-progress-card {
+  min-width: 245px;
+  max-width: 300px;
+  padding: 13px 15px;
+  border: 1px solid rgba(163,76,255,.36);
+  background: rgba(5,10,20,.86);
+  box-shadow: 0 12px 42px rgba(0,0,0,.28), inset 0 0 26px rgba(163,76,255,.045);
+  backdrop-filter: blur(16px);
+}
+.race-card-top, .race-lap-row, .next-gate {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.race-state {
+  color: #aebbd0;
+  font-size: 9px;
+  letter-spacing: .12em;
+}
+.race-state.racing { color: #53f5be; }
+.race-state.finished { color: #6ceaff; }
+.race-lap-row {
+  margin-top: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(160,190,230,.18);
+  color: #aab7cb;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .14em;
+}
+.race-lap-row strong { color: #f2f7ff; font-size: 19px; }
+.race-time-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px 12px;
+  padding: 10px 0;
+}
+.race-time-grid > div { display: flex; flex-direction: column; gap: 3px; }
+.race-time-grid span, .next-gate span {
+  color: #8e9cb3;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .12em;
+}
+.race-time-grid strong {
+  color: #eff5ff;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.next-gate {
+  padding-top: 8px;
+  border-top: 1px solid rgba(160,190,230,.18);
+}
+.next-gate strong { color: #6ceaff; font-size: 11px; letter-spacing: .1em; }
+.restart-race-button {
+  width: 100%;
+  margin-top: 10px;
+  padding: 9px 12px;
+  border: 1px solid rgba(108,234,255,.46);
+  color: #6ceaff;
+  background: rgba(0,217,255,.08);
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: .14em;
+  cursor: pointer;
+}
+.restart-race-button:hover { background: rgba(0,217,255,.16); }
+@media (pointer: coarse), (max-width: 760px) {
+  .race-hud { align-items: flex-start; flex-wrap: wrap; }
+  .race-progress-card { min-width: 190px; max-width: min(230px, 58vw); padding: 10px 11px; }
+  .race-card-top .hud-label { font-size: 8px; letter-spacing: .08em; }
+  .race-time-grid { gap: 7px 8px; }
+  .race-time-grid strong { font-size: 11px; }
+}

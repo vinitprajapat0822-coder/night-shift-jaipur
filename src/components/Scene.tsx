@@ -4,7 +4,8 @@ import { Physics, type RapierRigidBody } from '@react-three/rapier';
 import { Environment, Lightformer, SoftShadows } from '@react-three/drei';
 import * as THREE from 'three';
 import { CityBlocks } from './scene/CityBlocks';
-import { Road } from './scene/Road';
+import { CircuitTrack } from './scene/CircuitTrack';
+import { TrackRaceController } from './scene/TrackRaceController';
 import { PhysicsReady } from './scene/PhysicsReady';
 import { PlayerVehicle } from './scene/PlayerVehicle';
 import { VehicleFollowCamera } from './scene/VehicleFollowCamera';
@@ -12,16 +13,29 @@ import { QUALITY_PROFILES, type QualityLevel } from '../config/quality';
 import { NIGHT_SHIFT_PINK_CITY } from '../config/nightShiftTheme';
 import type { InputController, InputSnapshot } from '../systems/input';
 import type { VehicleTelemetry } from '../physics/vehicleDynamics';
+import type { RaceProgress } from '../racing/raceProgress';
 
 interface SceneProps {
   quality: QualityLevel;
   inputController: InputController | null;
   active: boolean;
   reducedMotion: boolean;
+  raceSession: number;
   onTelemetry: (telemetry: VehicleTelemetry) => void;
+  onRaceProgress: (progress: RaceProgress) => void;
+  onVehicleReset: () => void;
 }
 
-export function Scene({ quality, inputController, active, reducedMotion, onTelemetry }: SceneProps) {
+export function Scene({
+  quality,
+  inputController,
+  active,
+  reducedMotion,
+  raceSession,
+  onTelemetry,
+  onRaceProgress,
+  onVehicleReset,
+}: SceneProps) {
   const profile = QUALITY_PROFILES[quality];
   const bodyRef = useRef<RapierRigidBody | null>(null);
   const controlsRef: MutableRefObject<InputSnapshot> = useRef({
@@ -54,10 +68,10 @@ export function Scene({ quality, inputController, active, reducedMotion, onTelem
           castShadow={profile.shadows}
           shadow-mapSize-width={1024}
           shadow-mapSize-height={1024}
-          shadow-camera-left={-14}
-          shadow-camera-right={14}
-          shadow-camera-top={18}
-          shadow-camera-bottom={-18}
+          shadow-camera-left={-30}
+          shadow-camera-right={30}
+          shadow-camera-top={40}
+          shadow-camera-bottom={-40}
           shadow-bias={-0.0001}
         />
         <pointLight position={[-5, 3, -4]} intensity={18} color={NIGHT_SHIFT_PINK_CITY.violetAccent} distance={24} />
@@ -68,19 +82,24 @@ export function Scene({ quality, inputController, active, reducedMotion, onTelem
           <Lightformer form="rect" intensity={1.2} color={NIGHT_SHIFT_PINK_CITY.violetAccent} position={[8, 3, -3]} rotation={[0, -Math.PI / 2, 0]} scale={[8, 3, 1]} />
         </Environment>
         {profile.shadows && <SoftShadows size={18} samples={8} focus={0.25} />}
-        <Road />
+
         <CityBlocks count={profile.buildingCount} />
+
         <Physics gravity={[0, -9.81, 0]} timeStep={1 / 60}>
           <PhysicsReady />
+          <CircuitTrack />
           <PlayerVehicle
             bodyRef={bodyRef}
             controlsRef={controlsRef}
             inputController={inputController}
             active={active}
             onTelemetry={onTelemetry}
+            onResetRequested={onVehicleReset}
           />
         </Physics>
+
         <VehicleFollowCamera bodyRef={bodyRef} controlsRef={controlsRef} reducedMotion={reducedMotion} />
+        <TrackRaceController bodyRef={bodyRef} sessionId={raceSession} onProgress={onRaceProgress} />
       </Suspense>
     </Canvas>
   );
