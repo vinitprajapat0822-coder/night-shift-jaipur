@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { CIRCUIT_CONFIG, createTrackCurve } from '../track/trackGeometry';
+import { createTrackCurve } from '../track/trackGeometry';
 
 export interface RivalConfig {
   id: string;

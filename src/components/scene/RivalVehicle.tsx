@@ -120,7 +120,7 @@ export function RivalVehicle({ config, active, sessionId, onSnapshot }: RivalVeh
     const signedSpeed = vehicle.currentVehicleSpeed();
     let steering = 0;
     let engineForce = 0;
-    let brakeForce = VEHICLE_TUNING.serviceBrakeForcePerWheel;
+    let brakeForce: number = VEHICLE_TUNING.serviceBrakeForcePerWheel;
 
     if (active) {
       const translation = chassis.translation();
