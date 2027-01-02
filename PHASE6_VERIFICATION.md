@@ -8,7 +8,7 @@
 
 - Repository: `vinitprajapat0822-coder/night-shift-jaipur`.
 - Feature branch: `neon-drive-bmw-career`.
-- Phase 6 implementation snapshot: `a15dd2ee7c78cc1c73f0197f7f7b87667e077bf9`.
+- Phase 6 implementation snapshot: `c9762af551e748aec1d4c8265f3607058c59dbc3`.
 - Existing PR #4 remains open/draft and targets `neon-drive-phase0`, not `main`.
 - Original Godot `main` is out of scope and remains untouched.
 - No runtime or development dependencies were added.
@@ -23,6 +23,13 @@
 - The chase camera's fixed look-target offset vector is reused instead of allocating a new `THREE.Vector3` on every frame.
 - The elapsed race timer is no longer part of a polite live region that changes ten times per second. It is exposed as a timer with live announcements disabled; the checkpoint/race message is the polite status region.
 - Initial reduced-motion state reads the operating-system `prefers-reduced-motion: reduce` setting. The in-game control remains available to change it for the current session.
+
+## Exact-head CI evidence
+
+- Push workflow: [run #66](https://github.com/vinitprajapat0822-coder/night-shift-jaipur/actions/runs/53255353832) — SUCCESS on `c9762af551e748aec1d4c8265f3607058c59dbc3`.
+- Pull-request workflow: [run #67](https://github.com/vinitprajapat0822-coder/night-shift-jaipur/actions/runs/53255357401) — SUCCESS on the same head.
+- Both jobs completed dependency installation, strict TypeScript validation, unit tests and production build successfully.
+- This evidence is code/CI validation only. It does not certify browser acceptance, visual artifact quality, device stability or any FPS target.
 
 ## Existing implementation retained
 
