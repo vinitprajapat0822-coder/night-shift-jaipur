@@ -127,8 +127,8 @@ No package lockfile is fabricated. Generate and review one in a network-enabled 
 - Phase 3: code backfill implemented — handling modifiers, procedural engine tone, bounded reflections, rain points and asphalt PBR maps. True volumetric fog, external HDRI and final LUT grading remain pending.
 - Phase 4: implemented — three spline-following AI rivals, independent lap/checkpoint state and a live four-car leaderboard.
 - Phase 5: implemented — local career save, garage, vehicle unlocks, three upgrade tracks, event tiers and race rewards.
-- Phase 6: remaining — browser playtest, physical Android testing, draw-call/GPU/CPU profiling, measured 60 FPS evaluation and release packaging.
+- Phase 6: in progress — idle simulation/render-work gating and reduced-motion/live-region fixes are implemented; browser/device acceptance, reproducible installs, measured performance budgets and release-candidate checks remain. See `PHASE6_VERIFICATION.md`.
 
-Exact code-level verification on head `496552e2a85d27e36ea9b6e55328ded5f42c9ae7`: strict TypeScript PASS; 9 Vitest files / 51 tests PASS; production build PASS (598 modules transformed). See [push run #56](https://github.com/vinitprajapat0822-coder/night-shift-jaipur/actions/runs/53250890807) and [PR run #57](https://github.com/vinitprajapat0822-coder/night-shift-jaipur/actions/runs/53250894771).
+Previous Phase 5 exact-head verification: strict TypeScript PASS; 9 Vitest files / 51 tests PASS; production build PASS (598 modules transformed). Phase 6 changes and current acceptance status are recorded separately in `PHASE6_VERIFICATION.md`; do not treat CI success as browser/device or FPS evidence.
 
-See `PHASE3_VERIFICATION.md`, `PHASE4_VERIFICATION.md` and `PHASE5_VERIFICATION.md` for implementation scope and remaining device-level validation.
+See `PHASE3_VERIFICATION.md`, `PHASE4_VERIFICATION.md`, `PHASE5_VERIFICATION.md` and `PHASE6_VERIFICATION.md` for implementation scope and remaining validation.
