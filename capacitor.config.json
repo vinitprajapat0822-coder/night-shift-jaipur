@@ -1,0 +1,8 @@
+{
+  "appId": "com.vinit.neondrive",
+  "appName": "NEON DRIVE",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https"
+  }
+}
