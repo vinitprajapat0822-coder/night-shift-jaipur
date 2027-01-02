@@ -23,12 +23,23 @@ Add a drivable closed-loop Pink City circuit and three-lap race progression on t
 
 | Check | Evidence | Status |
 |---|---|---|
-| Strict TypeScript | GitHub Actions for final Phase 2 commit | Pending |
-| Unit tests | Vehicle + race progression Vitest | Pending |
-| Production build | Vite production build | Pending |
+| Strict TypeScript | GitHub Actions PR run #29, job 164898444090 | PASS |
+| Unit tests | 3 Vitest files, 25 tests | PASS |
+| Production build | Vite transformed 585 modules and completed successfully | PASS |
 | Browser runtime | Actual driving, barrier impact and lap completion | Not yet tested in a live browser |
 | Mobile controls | Touch driving on Android device | Not yet tested on device |
 | FPS/GPU | Representative-device profiling | Not measured |
+
+## CI evidence
+
+- Workflow: [NEON DRIVE Web CI PR run #29](https://github.com/vinitprajapat0822-coder/night-shift-jaipur/actions/runs/53247992002).
+- Job: Typecheck, tests and production build (job ID 164898444090).
+- Commit checked: af6175804ec0cc2dc807818b5645487f1815c760.
+- Runner: Node.js 22.24.0 / npm 10.9.9.
+- Dependency installation: 123 packages installed.
+- Strict TypeScript passed.
+- Vitest passed: 3 test files, 25 tests.
+- Production build passed: 585 modules transformed; build completed in 819 ms.
 
 ## Known boundaries
 
@@ -41,4 +52,4 @@ Add a drivable closed-loop Pink City circuit and three-lap race progression on t
 
 ## Release gate
 
-Do not mark Phase 2 fully playtested until browser driving, checkpoint order, lap completion, reset recovery, mobile touch handling and performance have been observed. CI success alone is not evidence of successful gameplay.
+The source-code CI gate is green. Browser driving, checkpoint traversal, lap completion, reset recovery, physical Android touch testing, and measured FPS/GPU profiling have not been performed in a live browser/device session in this task. CI success is not presented as proof of those runtime checks.
