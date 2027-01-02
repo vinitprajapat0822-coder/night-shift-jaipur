@@ -27,19 +27,30 @@
 - Seven-pillar scene audit remains unchanged from Phase 2: PBR-style clearcoat is present; quality-gated soft shadows are present; lighting uses procedural Lightformers rather than an external HDRI; bounded planar reflections and GPU particles are not implemented; fog is distance fog, not true volumetric fog; ACES tone mapping is active, with final color grade pending.
 - No browser playtest, Android physical-device test, GPU/CPU profiling or measured 60 FPS result is claimed.
 
-## Acceptance matrix
+## Acceptance evidence
 
-| Check | Required evidence | Initial status |
+| Check | Evidence | Result |
 |---|---|---|
-| Strict TypeScript | `npm run typecheck` | Pending exact-head CI |
-| Unit tests | `npm test` | Pending exact-head CI |
-| Production build | `npm run build` | Pending exact-head CI |
-| AI steering and progress | `src/ai/rivalDriver.test.ts` | Added; CI pending |
-| Race ranking | `src/ai/rivalRace.test.ts` | Added; CI pending |
+| Strict TypeScript | Push run #44 and PR run #45, exact code head `29e2ad0f507f64dcc36f5d2bacb56200e327b2e7` | PASS |
+| Unit tests | Vitest, 6 test files | PASS — 35 tests |
+| Production build | Vite production build, 590 modules transformed | PASS |
+| AI steering and progress | `src/ai/rivalDriver.test.ts` | PASS — deterministic spawn, speed response, progress seam |
+| Race ranking and reset pulse | `src/ai/rivalRace.test.ts` | PASS — grid ordering, lap ranking, finish-time ties, one-shot reset detection |
 | Multi-car physics runtime | Four simultaneous Rapier vehicles in browser | Not manually tested |
-| Reset flow | Resetting player also resets three AI rivals | Not manually tested |
+| Reset flow | Reset-pulse unit test plus controller wiring | Automated logic PASS; in-browser multi-car reset still not manually tested |
 | Mobile layout and touch | Browser/device interaction | Not manually tested |
 | Performance | Device FPS/GPU/CPU profile | Not measured |
+
+## CI run evidence
+
+- Push workflow: [run #44](https://github.com/vinitprajapat0822-coder/night-shift-jaipur/actions/runs/53249290325) — SUCCESS on code commit `29e2ad0f507f64dcc36f5d2bacb56200e327b2e7`.
+- Pull-request workflow: [run #45](https://github.com/vinitprajapat0822-coder/night-shift-jaipur/actions/runs/53249293613) — SUCCESS on the same head.
+- Runner: Node.js 22.24.0 / npm 10.9.9.
+- Dependency install: 123 packages.
+- Strict TypeScript: PASS.
+- Vitest: 6 files, 35 tests passed.
+- Production build: PASS; 590 modules transformed.
+- The run links above validate the AI implementation commit; the verification-ledger-only commit that updates this file will trigger a fresh exact-final-head CI run.
 
 ## Recovery and release
 
