@@ -1,0 +1,69 @@
+import { Suspense } from 'react';
+import { Canvas } from '@react-three/fiber';
+import { Physics } from '@react-three/rapier';
+import { Environment, Lightformer, SoftShadows } from '@react-three/drei';
+import * as THREE from 'three';
+import { CityBlocks } from './scene/CityBlocks';
+import { Road } from './scene/Road';
+import { ShowcaseCar } from './scene/ShowcaseCar';
+import { PhysicsReady } from './scene/PhysicsReady';
+import { QUALITY_PROFILES, type QualityLevel } from '../config/quality';
+import { NIGHT_SHIFT_PINK_CITY } from '../config/nightShiftTheme';
+
+interface SceneProps {
+  quality: QualityLevel;
+}
+
+export function Scene({ quality }: SceneProps) {
+  const profile = QUALITY_PROFILES[quality];
+
+  return (
+    <Canvas
+      shadows={profile.shadows}
+      dpr={profile.dpr}
+      camera={{ position: [5.8, 4.2, 8.5], fov: 42, near: 0.1, far: 120 }}
+      gl={{ antialias: true, powerPreference: 'high-performance', alpha: false }}
+      onCreated={({ gl, scene }) => {
+        gl.shadowMap.enabled = profile.shadows;
+        gl.shadowMap.type = THREE.PCFSoftShadowMap;
+        gl.toneMapping = THREE.ACESFilmicToneMapping;
+        gl.toneMappingExposure = 1.15;
+        scene.background = new THREE.Color(NIGHT_SHIFT_PINK_CITY.skyTop);
+      }}
+    >
+      <Suspense fallback={null}>
+        <color attach="background" args={[NIGHT_SHIFT_PINK_CITY.skyTop]} />
+        <fog attach="fog" args={[NIGHT_SHIFT_PINK_CITY.fog, NIGHT_SHIFT_PINK_CITY.fogNear, NIGHT_SHIFT_PINK_CITY.fogFar]} />
+        <ambientLight intensity={NIGHT_SHIFT_PINK_CITY.ambientIntensity} color={NIGHT_SHIFT_PINK_CITY.ambient} />
+        <hemisphereLight args={[NIGHT_SHIFT_PINK_CITY.coolFill, NIGHT_SHIFT_PINK_CITY.ground, 0.55]} />
+        <directionalLight
+          position={[7, 12, 5]}
+          intensity={2.15}
+          color={NIGHT_SHIFT_PINK_CITY.coolFill}
+          castShadow={profile.shadows}
+          shadow-mapSize-width={1024}
+          shadow-mapSize-height={1024}
+          shadow-camera-left={-14}
+          shadow-camera-right={14}
+          shadow-camera-top={18}
+          shadow-camera-bottom={-18}
+          shadow-bias={-0.0001}
+        />
+        <pointLight position={[-5, 3, -4]} intensity={18} color={NIGHT_SHIFT_PINK_CITY.violetAccent} distance={24} />
+        <pointLight position={[5, 2, -8]} intensity={12} color={NIGHT_SHIFT_PINK_CITY.cyanAccent} distance={22} />
+        <Environment resolution={64} background={false}>
+          <Lightformer form="rect" intensity={2.1} color={NIGHT_SHIFT_PINK_CITY.coolFill} position={[0, 6, -12]} scale={[16, 5, 1]} />
+          <Lightformer form="rect" intensity={1.5} color={NIGHT_SHIFT_PINK_CITY.cyanAccent} position={[-8, 2, 2]} rotation={[0, Math.PI / 2, 0]} scale={[8, 3, 1]} />
+          <Lightformer form="rect" intensity={1.2} color={NIGHT_SHIFT_PINK_CITY.violetAccent} position={[8, 3, -3]} rotation={[0, -Math.PI / 2, 0]} scale={[8, 3, 1]} />
+        </Environment>
+        {profile.shadows && <SoftShadows size={18} samples={8} focus={0.25} />}
+        <Road />
+        <CityBlocks count={profile.buildingCount} />
+        <Physics gravity={[0, -9.81, 0]} timeStep={1 / 60}>
+          <PhysicsReady />
+          <ShowcaseCar />
+        </Physics>
+      </Suspense>
+    </Canvas>
+  );
+}
