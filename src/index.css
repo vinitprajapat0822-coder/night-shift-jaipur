@@ -412,3 +412,97 @@ h1 span { color: #6ceaff; text-shadow: 0 0 35px rgba(0,217,255,.2); }
 @media (prefers-reduced-motion: reduce) {
   .garage-action, .event-tile, .secondary-button { transition: none !important; }
 }
+
+
+/* Phase 7 — keep the primary home actions clear of the compact mobile footer. */
+@media (pointer: coarse), (max-width: 760px) {
+  .hero {
+    top: 12%;
+    left: 18px;
+    width: calc(100% - 36px);
+  }
+
+  .eyebrow {
+    flex-wrap: nowrap;
+    white-space: nowrap;
+    gap: 8px;
+    font-size: 11px;
+    letter-spacing: .15em;
+  }
+
+  .eyebrow-line {
+    flex: 0 0 24px;
+    width: 24px;
+  }
+
+  h1 {
+    margin: 12px 0 10px;
+    font-size: clamp(48px, 15vw, 62px);
+    line-height: .86;
+  }
+
+  .hero-description {
+    max-width: 310px;
+    margin: 14px 0 16px;
+    line-height: 1.5;
+  }
+
+  .hero-meta {
+    margin-top: 18px;
+  }
+
+  .bottom-panel {
+    min-height: 108px;
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+  }
+
+  .panel-left {
+    gap: 2px;
+    padding-right: 64px;
+  }
+
+  .panel-kicker {
+    font-size: 11px;
+  }
+
+  .panel-left strong {
+    font-size: 11px;
+    line-height: 1.2;
+    letter-spacing: .08em;
+  }
+
+  .panel-subtitle {
+    display: none;
+  }
+
+  .panel-controls {
+    width: 100%;
+    flex-wrap: nowrap;
+    gap: 8px;
+    font-size: 10px;
+  }
+
+  .panel-controls select {
+    padding: 6px 8px;
+    font-size: 12px;
+  }
+
+  .motion-toggle {
+    gap: 4px;
+    font-size: 10px;
+  }
+
+  .motion-toggle input {
+    width: 14px;
+    height: 14px;
+  }
+
+  .build-stamp {
+    top: 14px;
+    right: 16px;
+    font-size: 11px;
+  }
+}
