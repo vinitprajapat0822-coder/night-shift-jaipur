@@ -1,0 +1,100 @@
+import { useCallback, useEffect, useRef, useState, type MutableRefObject, type RefObject } from 'react';
+import { useFrame } from '@react-three/fiber';
+import type { RapierRigidBody } from '@react-three/rapier';
+import { findNearestTrackProgress, RIVAL_CONFIGS } from '../../ai/rivalDriver';
+import {
+  buildLeaderboard,
+  createInitialRivalSnapshots,
+  type CompetitorSnapshot,
+  type LeaderboardRow,
+} from '../../ai/rivalRace';
+import type { RaceTimingState } from '../../track/raceTiming';
+import { RivalVehicle } from './RivalVehicle';
+
+interface RivalFleetProps {
+  playerBodyRef: RefObject<RapierRigidBody | null>;
+  playerRaceStateRef: MutableRefObject<RaceTimingState>;
+  active: boolean;
+  sessionId: number;
+  onLeaderboardUpdate: (rows: LeaderboardRow[]) => void;
+}
+
+export function RivalFleet({
+  playerBodyRef,
+  playerRaceStateRef,
+  active,
+  sessionId,
+  onLeaderboardUpdate,
+}: RivalFleetProps) {
+  const snapshots = useRef<CompetitorSnapshot[]>(createInitialRivalSnapshots());
+  const previousPlayerStatus = useRef(playerRaceStateRef.current.status);
+  const leaderboardClock = useRef(0);
+  const [resetSequence, setResetSequence] = useState(0);
+
+  useEffect(() => {
+    snapshots.current = createInitialRivalSnapshots();
+    previousPlayerStatus.current = playerRaceStateRef.current.status;
+    leaderboardClock.current = 0;
+  }, [sessionId]);
+
+  const handleRivalSnapshot = useCallback((snapshot: CompetitorSnapshot) => {
+    const current = snapshots.current;
+    const index = current.findIndex((entry) => entry.id === snapshot.id);
+    if (index < 0) {
+      current.push(snapshot);
+    } else {
+      current[index] = snapshot;
+    }
+  }, []);
+
+  useFrame((_, delta) => {
+    const playerRace = playerRaceStateRef.current;
+    const previousStatus = previousPlayerStatus.current;
+
+    if (active && playerRace.status === 'ready' && previousStatus !== 'ready') {
+      snapshots.current = createInitialRivalSnapshots();
+      setResetSequence((value) => value + 1);
+    }
+    previousPlayerStatus.current = playerRace.status;
+
+    if (!active) return;
+
+    leaderboardClock.current += delta;
+    if (leaderboardClock.current < 0.12) return;
+    leaderboardClock.current = 0;
+
+    const playerBody = playerBodyRef.current;
+    const translation = playerBody?.translation();
+    const playerProgress = translation && playerRace.status === 'racing'
+      ? findNearestTrackProgress({ x: translation.x, z: translation.z })
+      : 0;
+
+    const playerSnapshot: CompetitorSnapshot = {
+      id: 'player',
+      name: 'YOU',
+      color: '#6ceaff',
+      status: playerRace.status,
+      lap: playerRace.lap,
+      progress: playerProgress,
+      elapsedMs: playerRace.elapsedMs,
+    };
+
+    onLeaderboardUpdate(buildLeaderboard(playerSnapshot, snapshots.current));
+  });
+
+  const childSessionId = sessionId * 1000 + resetSequence;
+
+  return (
+    <>
+      {RIVAL_CONFIGS.map((config) => (
+        <RivalVehicle
+          key={config.id}
+          config={config}
+          active={active}
+          sessionId={childSessionId}
+          onSnapshot={handleRivalSnapshot}
+        />
+      ))}
+    </>
+  );
+}

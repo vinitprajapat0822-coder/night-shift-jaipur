@@ -1,4 +1,4 @@
-import { Suspense, useRef, type MutableRefObject } from 'react';
+import { Suspense, useCallback, useRef, type MutableRefObject } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { CuboidCollider, Physics, RigidBody, type RapierRigidBody } from '@react-three/rapier';
 import { Environment, Lightformer, SoftShadows } from '@react-three/drei';
@@ -9,12 +9,14 @@ import { CircuitTrack } from './scene/CircuitTrack';
 import { RaceProgressTracker } from './scene/RaceProgressTracker';
 import { PhysicsReady } from './scene/PhysicsReady';
 import { PlayerVehicle } from './scene/PlayerVehicle';
+import { RivalFleet } from './scene/RivalFleet';
 import { VehicleFollowCamera } from './scene/VehicleFollowCamera';
 import { QUALITY_PROFILES, type QualityLevel } from '../config/quality';
 import { NIGHT_SHIFT_PINK_CITY } from '../config/nightShiftTheme';
 import type { InputController, InputSnapshot } from '../systems/input';
 import type { VehicleTelemetry } from '../physics/vehicleDynamics';
-import type { RaceTimingState } from '../track/raceTiming';
+import { createInitialRaceState, type RaceTimingState } from '../track/raceTiming';
+import type { LeaderboardRow } from '../ai/rivalRace';
 
 interface SceneProps {
   quality: QualityLevel;
@@ -23,12 +25,18 @@ interface SceneProps {
   reducedMotion: boolean;
   onTelemetry: (telemetry: VehicleTelemetry) => void;
   onRaceUpdate: (state: RaceTimingState) => void;
+  onLeaderboardUpdate: (rows: LeaderboardRow[]) => void;
   raceSessionId: number;
 }
 
-export function Scene({ quality, inputController, active, reducedMotion, onTelemetry, onRaceUpdate, raceSessionId }: SceneProps) {
+export function Scene({ quality, inputController, active, reducedMotion, onTelemetry, onRaceUpdate, onLeaderboardUpdate, raceSessionId }: SceneProps) {
   const profile = QUALITY_PROFILES[quality];
   const bodyRef = useRef<RapierRigidBody | null>(null);
+  const playerRaceStateRef = useRef(createInitialRaceState());
+  const handleRaceUpdate = useCallback((state: RaceTimingState) => {
+    playerRaceStateRef.current = state;
+    onRaceUpdate(state);
+  }, [onRaceUpdate]);
   const controlsRef: MutableRefObject<InputSnapshot> = useRef({
     throttle: 0, brake: 0, steer: 0, handbrake: false, cameraNext: false, reset: false,
   });
@@ -95,8 +103,15 @@ export function Scene({ quality, inputController, active, reducedMotion, onTelem
             bodyRef={bodyRef}
             controlsRef={controlsRef}
             active={active}
-            onUpdate={onRaceUpdate}
+            onUpdate={handleRaceUpdate}
             sessionId={raceSessionId}
+          />
+          <RivalFleet
+            playerBodyRef={bodyRef}
+            playerRaceStateRef={playerRaceStateRef}
+            active={active}
+            sessionId={raceSessionId}
+            onLeaderboardUpdate={onLeaderboardUpdate}
           />
         </Physics>
         <VehicleFollowCamera bodyRef={bodyRef} controlsRef={controlsRef} reducedMotion={reducedMotion} />

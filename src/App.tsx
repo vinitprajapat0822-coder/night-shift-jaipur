@@ -3,6 +3,7 @@ import { Scene } from './components/Scene';
 import { useGameStore } from './store/gameStore';
 import type { QualityLevel } from './config/quality';
 import { createEmptyTelemetry, type VehicleTelemetry } from './physics/vehicleDynamics';
+import { createInitialLeaderboard, type LeaderboardRow } from './ai/rivalRace';
 import { InputController, type VirtualControl } from './systems/input';
 import {
   createInitialRaceState,
@@ -55,6 +56,7 @@ function App() {
   const [inputController, setInputController] = useState<InputController | null>(null);
   const [telemetry, setTelemetry] = useState<VehicleTelemetry>(createEmptyTelemetry);
   const [raceState, setRaceState] = useState<RaceTimingState>(createInitialRaceState);
+  const [leaderboard, setLeaderboard] = useState<LeaderboardRow[]>(createInitialLeaderboard);
   const [raceSessionId, setRaceSessionId] = useState(0);
   const isDriving = screen === 'race';
 
@@ -72,8 +74,13 @@ function App() {
     setRaceState(next);
   }, []);
 
+  const handleLeaderboardUpdate = useCallback((next: LeaderboardRow[]) => {
+    setLeaderboard(next);
+  }, []);
+
   const startDrive = () => {
     setRaceState(createInitialRaceState());
+    setLeaderboard(createInitialLeaderboard());
     setRaceSessionId((currentSession) => currentSession + 1);
     setScreen('race');
   };
@@ -88,6 +95,7 @@ function App() {
           reducedMotion={reducedMotion}
           onTelemetry={handleTelemetry}
           onRaceUpdate={handleRaceUpdate}
+          onLeaderboardUpdate={handleLeaderboardUpdate}
           raceSessionId={raceSessionId}
         />
       </div>
@@ -102,7 +110,7 @@ function App() {
             <i className={physicsReady ? 'status-dot ready' : 'status-dot'} />
             {physicsReady ? (isDriving ? 'CIRCUIT SYSTEM ONLINE' : 'PHYSICS READY') : 'INITIALIZING PHYSICS'}
           </span>
-          <span className="edition-label">PINK CITY / PHASE 02</span>
+          <span className="edition-label">PINK CITY / PHASE 04</span>
         </div>
       </header>
 
@@ -111,7 +119,7 @@ function App() {
           <div className="hero-copy">
             <p className="eyebrow"><span className="eyebrow-line" /> THE CITY NEVER SLEEPS</p>
             <h1 id="hero-title">OWN THE<br /><span>NIGHT.</span></h1>
-            <p className="hero-description">The Pink City circuit is open. Drive the full loop, hit every checkpoint in sequence, and complete the three-lap night run.</p>
+            <p className="hero-description">Three AI rivals are on the grid. Hold your line, clear every checkpoint in sequence, and finish the three-lap Pink City night run.</p>
             <div className="hero-actions">
               <button className="primary-button" type="button" onClick={startDrive} disabled={!physicsReady}>
                 <span className="button-icon">▶</span> START RACE <span className="button-arrow">↗</span>
@@ -119,9 +127,9 @@ function App() {
               <span className="phase-note">{physicsReady ? '3 LAPS · 3 CHECKPOINTS · CLOSED CIRCUIT' : 'LOADING CIRCUIT PHYSICS'}</span>
             </div>
             <div className="hero-meta">
-              <div><span className="meta-number">01</span><span className="meta-label">PLAYER CAR</span></div>
+              <div><span className="meta-number">03</span><span className="meta-label">AI RIVALS</span></div>
               <div><span className="meta-number">03</span><span className="meta-label">LAPS TO FINISH</span></div>
-              <div><span className="meta-number">03</span><span className="meta-label">CHECKPOINTS</span></div>
+              <div><span className="meta-number">04</span><span className="meta-label">GRID CARS</span></div>
             </div>
           </div>
 
@@ -170,6 +178,30 @@ function App() {
       )}
 
       {isDriving && (
+        <aside className="leaderboard-card" aria-label="Live race leaderboard">
+          <div className="leaderboard-heading">
+            <span className="hud-label">RACE ORDER</span>
+            <strong>{leaderboard[0]?.place ?? 0} / 4</strong>
+          </div>
+          <ol className="leaderboard-list">
+            {leaderboard.map((entry) => (
+              <li
+                key={entry.id}
+                className={entry.id === 'player' ? 'leaderboard-row leaderboard-player' : 'leaderboard-row'}
+                aria-current={entry.id === 'player' ? 'true' : undefined}
+              >
+                <span className="leaderboard-place">{String(entry.place).padStart(2, '0')}</span>
+                <span className="leaderboard-driver" style={{ color: entry.color }}>{entry.name}</span>
+                <span className="leaderboard-lap">
+                  {entry.status === 'finished' ? 'FIN' : entry.status === 'racing' ? `L${entry.lap}` : 'GRID'}
+                </span>
+              </li>
+            ))}
+          </ol>
+        </aside>
+      )}
+
+      {isDriving && (
         <>
           <div className="keyboard-hint" aria-label="Keyboard controls">
             W / ↑ ACCELERATE <span>·</span> S / ↓ BRAKE & REVERSE <span>·</span> A D / ← → STEER <span>·</span> SPACE HANDBRAKE
@@ -189,9 +221,9 @@ function App() {
 
       <footer className="bottom-panel">
         <div className="panel-left">
-          <span className="panel-kicker">{isDriving ? 'PHASE 02 / CIRCUIT RUN' : 'CLOSED-CIRCUIT RACING'}</span>
+          <span className="panel-kicker">{isDriving ? 'PHASE 04 / AI GRID' : 'CLOSED-CIRCUIT RACING'}</span>
           <strong>{isDriving ? (raceState.status === 'finished' ? 'RACE COMPLETE' : 'CHECKPOINTS IN SEQUENCE' ) : 'THE PINK CITY IS WAKING UP'}</strong>
-          <span className="panel-subtitle">{isDriving ? 'Closed spline circuit · Static barriers · Start/finish timing · 3 checkpoints' : 'Night Shift palette port · Wet-road PBR response · Procedural city blocks'}</span>
+          <span className="panel-subtitle">{isDriving ? '3 physics-driven rivals · Ordered checkpoints · Independent lap timers · Live race order' : 'Pink City night circuit · PBR-style wet road · Three AI rivals'}</span>
         </div>
         <div className="panel-controls">
           <label className="setting-label" htmlFor="quality-select">QUALITY</label>

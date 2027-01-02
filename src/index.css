@@ -145,3 +145,65 @@ h1 span { color: #6ceaff; text-shadow: 0 0 35px rgba(0,217,255,.2); }
 @media (prefers-reduced-motion: reduce) {
   .speed-card, .race-progress-card, .race-actions button, .touch-control { transition: none !important; }
 }
+
+
+/* Phase 4 — live AI race order */
+.leaderboard-card {
+  position: absolute;
+  z-index: 4;
+  top: 100px;
+  left: clamp(18px, 4vw, 64px);
+  width: 174px;
+  padding: 12px 13px;
+  border: 1px solid rgba(108, 234, 255, .28);
+  background: rgba(5, 10, 20, .86);
+  box-shadow: 0 12px 42px rgba(0, 0, 0, .26), inset 0 0 24px rgba(0, 217, 255, .035);
+  backdrop-filter: blur(16px);
+}
+.leaderboard-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 9px;
+}
+.leaderboard-heading strong {
+  color: #6ceaff;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.leaderboard-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.leaderboard-row {
+  display: grid;
+  grid-template-columns: 20px 1fr 28px;
+  align-items: center;
+  gap: 6px;
+  min-height: 22px;
+  padding: 3px 5px;
+  border: 1px solid rgba(160, 180, 220, .1);
+  color: #b8c5d9;
+  background: rgba(255, 255, 255, .018);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .08em;
+}
+.leaderboard-player {
+  border-color: rgba(108, 234, 255, .42);
+  background: rgba(0, 217, 255, .075);
+}
+.leaderboard-place { color: #8393ac; font-variant-numeric: tabular-nums; }
+.leaderboard-driver { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.leaderboard-lap { color: #9eacc2; text-align: right; font-size: 8px; }
+@media (pointer: coarse), (max-width: 760px) {
+  .leaderboard-card { top: 224px; left: 10px; width: 132px; padding: 8px 8px; }
+  .leaderboard-heading { margin-bottom: 6px; }
+  .leaderboard-row { grid-template-columns: 16px 1fr 24px; gap: 4px; min-height: 19px; padding: 2px 3px; font-size: 8px; }
+  .leaderboard-lap { font-size: 7px; }
+}

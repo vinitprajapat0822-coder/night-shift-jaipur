@@ -1,6 +1,6 @@
 # NEON DRIVE — BMW Career Edition
 
-A browser-based, single-player 3D arcade racing game foundation. This branch adapts the visual direction of the existing Night Shift: Jaipur project while preserving the original Godot project on the default branch.
+A browser-based 3D arcade racing game with a player-controlled car and three physics-driven AI rivals. This branch adapts the visual direction of the existing Night Shift: Jaipur project while preserving the original Godot project on the default branch.
 
 ## Stack
 
@@ -52,6 +52,18 @@ Gear and RPM are HUD estimates, not a simulated gearbox. The player vehicle is g
 
 The circuit geometry uses one static triangle mesh rather than hundreds of separate rigid bodies. Lap progression is based on crossing the expected gate in order, not just proximity to a checkpoint.
 
+## Phase 4 — AI rivals and race order
+
+- Three deterministic rival cars share the existing Rapier raycast-vehicle physics model; each has its own dynamic chassis, suspension rays, steering and wheel visuals.
+- A seeded grid uses fixed spline progress and lane offsets so every race starts reproducibly.
+- Rivals follow the closed Catmull–Rom centerline with look-ahead steering, lane targets and curvature-aware speed reduction/braking.
+- Each rival has independent start-line, ordered-checkpoint, lap and finish state; the race remains a three-lap event.
+- A live four-car leaderboard ranks active racers by lap plus spline progress and resolves finished-car ties by finish time.
+- Pressing the existing reset control restarts the player and all rivals as one race session.
+- AI decisions run from refs and the physics-step hook; per-frame driving state is not stored in Zustand or React state.
+
+Phase 4 boundaries: this is spline-following circuit AI, not traffic simulation. Dynamic overtaking, collision avoidance, rubber-banding, strategic blocking, damage and career rewards are not implemented. The original generic car geometry is retained; no licensed vehicle model is claimed.
+
 ## Controls
 
 | Action | Keyboard | Touch |
@@ -91,8 +103,8 @@ No package lockfile is fabricated. Generate and review one in a network-enabled 
 
 ## Later milestones
 
-- Phase 3: track handling pass, audio, particles, bounded wet-road reflections and stronger visual polish.
-- Phase 4: AI rivals, race ranking and multi-car race flow.
+- Phase 3: still pending — track-handling pass, audio, particles, bounded wet-road reflections and stronger visual polish.
+- Phase 4: implemented on this feature branch — three spline-following AI rivals, independent lap/checkpoint state and a live four-car leaderboard.
 - Phase 5: garage, tuning, unlocks and career progression.
 - Phase 6: optimization, accessibility, mobile device profiling and release packaging.
 
