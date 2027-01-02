@@ -1,10 +1,14 @@
 import { expect, test, type Page } from '@playwright/test';
 
+async function selectLowQualityAndWaitForReady(page: Page): Promise<void> {
+  await page.getByLabel('QUALITY').selectOption('low');
+  await expect(page.getByText('PHYSICS READY', { exact: true })).toBeVisible();
+}
+
 async function openReadyGame(page: Page): Promise<void> {
   await page.goto('/?debugPerf=1');
-  await expect(page.getByText('PHYSICS READY', { exact: true })).toBeVisible();
+  await selectLowQualityAndWaitForReady(page);
   await expect(page.locator('canvas')).toBeVisible();
-  await page.getByLabel('QUALITY').selectOption('low');
 }
 
 test('home, garage purchase, upgrade and local save survive reload', async ({ page }) => {
@@ -28,7 +32,7 @@ test('home, garage purchase, upgrade and local save survive reload', async ({ pa
   await expect(page.locator('.career-stat-strip')).toContainText('90');
 
   await page.reload();
-  await expect(page.getByText('PHYSICS READY', { exact: true })).toBeVisible();
+  await selectLowQualityAndWaitForReady(page);
   await page.getByRole('button', { name: /ENTER GARAGE/i }).click();
   await expect(page.getByRole('heading', { name: /YOUR GARAGE/i })).toBeVisible();
   await expect(page.locator('.career-stat-strip')).toContainText('90');
@@ -105,6 +109,6 @@ test('opt-in renderer probe reports frame and renderer counters during a race', 
 test('operating-system reduced-motion preference initializes the setting', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
-  await expect(page.getByText('PHYSICS READY', { exact: true })).toBeVisible();
+  await selectLowQualityAndWaitForReady(page);
   await expect(page.getByRole('checkbox', { name: /REDUCED MOTION/i })).toBeChecked();
 });
