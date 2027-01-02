@@ -48,7 +48,7 @@ export const CIRCUIT_GATES: readonly TrackGate[] = [
   createGate('finish', 'FINISH', Math.PI * 2),
 ];
 
-export function createTrackCollisionSegments(segmentCount = CIRCUIT.collisionSegments): TrackCollisionSegment[] {
+export function createTrackCollisionSegments(segmentCount: number = CIRCUIT.collisionSegments): TrackCollisionSegment[] {
   const count = Math.max(8, Math.floor(segmentCount));
   const segments: TrackCollisionSegment[] = [];
   for (let index = 0; index < count; index += 1) {

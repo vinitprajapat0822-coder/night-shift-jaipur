@@ -38,7 +38,7 @@ describe('circuit gate crossing', () => {
     expect(crossesTrackGate({ x: start.x + 5.2, z: start.z - 2 }, { x: start.x + 5.2, z: start.z + 2 }, start)).toBe(false);
   });
   it('supports an angled checkpoint tangent', () => {
-    const checkpoint = CIRCUIT_GATES[1];
+    const checkpoint = CIRCUIT_GATES[1]!;
     expect(crossesTrackGate({ x: checkpoint.x + 2, z: checkpoint.z }, { x: checkpoint.x - 2, z: checkpoint.z }, checkpoint)).toBe(true);
   });
 });
