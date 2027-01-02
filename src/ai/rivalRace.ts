@@ -72,3 +72,7 @@ export function buildLeaderboard(
 export function isResetPulse(currentReset: boolean, previousReset: boolean): boolean {
   return currentReset && !previousReset;
 }
+
+export function getPlayerPlace(rows: readonly LeaderboardRow[]): number | null {
+  return rows.find((row) => row.id === 'player')?.place ?? null;
+}

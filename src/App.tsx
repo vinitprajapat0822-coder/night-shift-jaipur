@@ -3,7 +3,7 @@ import { Scene } from './components/Scene';
 import { useGameStore } from './store/gameStore';
 import type { QualityLevel } from './config/quality';
 import { createEmptyTelemetry, type VehicleTelemetry } from './physics/vehicleDynamics';
-import { createInitialLeaderboard, type LeaderboardRow } from './ai/rivalRace';
+import { createInitialLeaderboard, getPlayerPlace, type LeaderboardRow } from './ai/rivalRace';
 import { InputController, type VirtualControl } from './systems/input';
 import {
   createInitialRaceState,
@@ -181,7 +181,7 @@ function App() {
         <aside className="leaderboard-card" aria-label="Live race leaderboard">
           <div className="leaderboard-heading">
             <span className="hud-label">RACE ORDER</span>
-            <strong>{leaderboard[0]?.place ?? 0} / 4</strong>
+            <strong>{getPlayerPlace(leaderboard) ?? '--'} / 4</strong>
           </div>
           <ol className="leaderboard-list">
             {leaderboard.map((entry) => (

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildLeaderboard, createInitialLeaderboard } from './rivalRace';
+import { buildLeaderboard, createInitialLeaderboard, getPlayerPlace } from './rivalRace';
 import type { CompetitorSnapshot } from './rivalRace';
 
 function competitor(overrides: Partial<CompetitorSnapshot>): CompetitorSnapshot {
@@ -67,5 +67,20 @@ describe('race reset pulse', () => {
     expect(isResetPulse(true, true)).toBe(false);
     expect(isResetPulse(false, true)).toBe(false);
     expect(isResetPulse(true, false)).toBe(true);
+  });
+});
+
+
+describe('player leaderboard position', () => {
+  it('returns the player rank rather than the leader rank', () => {
+    const rows = buildLeaderboard(
+      competitor({ id: 'player', status: 'racing', lap: 1, progress: 0.2 }),
+      [competitor({ id: 'rival', status: 'racing', lap: 1, progress: 0.7 })],
+    );
+    expect(getPlayerPlace(rows)).toBe(2);
+  });
+
+  it('returns null when the player row is absent', () => {
+    expect(getPlayerPlace([])).toBeNull();
   });
 });
