@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { CityBlocks } from './scene/CityBlocks';
 import { BoundedPuddleReflector } from './scene/BoundedPuddleReflector';
 import { RainParticles } from './scene/RainParticles';
+import { TireSprayParticles } from './scene/TireSprayParticles';
 import { Road } from './scene/Road';
 import { CircuitTrack } from './scene/CircuitTrack';
 import { RaceProgressTracker } from './scene/RaceProgressTracker';
@@ -133,6 +134,14 @@ function SceneComponent({ quality, inputController, active, reducedMotion, onTel
           <RainParticles
             bodyRef={bodyRef}
             count={profile.rainParticleCount}
+            active={active}
+            reducedMotion={reducedMotion}
+          />
+        )}
+        {profile.tireSprayParticleCount > 0 && (
+          <TireSprayParticles
+            bodyRef={bodyRef}
+            count={profile.tireSprayParticleCount}
             active={active}
             reducedMotion={reducedMotion}
           />

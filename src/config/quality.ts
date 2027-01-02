@@ -10,6 +10,7 @@ export interface QualityProfile {
   reflectionResolution: number;
   reflectionUpdateIntervalMs: number;
   rainParticleCount: number;
+  tireSprayParticleCount: number;
 }
 
 export const QUALITY_PROFILES: Record<QualityLevel, QualityProfile> = {
@@ -23,6 +24,7 @@ export const QUALITY_PROFILES: Record<QualityLevel, QualityProfile> = {
     reflectionResolution: 0,
     reflectionUpdateIntervalMs: 0,
     rainParticleCount: 0,
+    tireSprayParticleCount: 0,
   },
   medium: {
     dpr: [1, 1.25],
@@ -34,6 +36,7 @@ export const QUALITY_PROFILES: Record<QualityLevel, QualityProfile> = {
     reflectionResolution: 256,
     reflectionUpdateIntervalMs: 150,
     rainParticleCount: 220,
+    tireSprayParticleCount: 64,
   },
   high: {
     dpr: [1, 1.5],
@@ -45,5 +48,6 @@ export const QUALITY_PROFILES: Record<QualityLevel, QualityProfile> = {
     reflectionResolution: 384,
     reflectionUpdateIntervalMs: 75,
     rainParticleCount: 420,
+    tireSprayParticleCount: 128,
   },
 };
