@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
 import { Scene } from './components/Scene';
 import { GarageScreen } from './components/GarageScreen';
 import { useGameStore } from './store/gameStore';
@@ -62,6 +62,29 @@ function HoldControl({ label, control, inputController, className }: HoldControl
     </button>
   );
 }
+
+interface RaceActionsProps {
+  inputController: InputController | null;
+  audioEnabled: boolean;
+  onToggleAudio: () => void;
+  onExit: () => void;
+}
+
+const RaceActions = memo(function RaceActions({
+  inputController,
+  audioEnabled,
+  onToggleAudio,
+  onExit,
+}: RaceActionsProps) {
+  return (
+    <div className="race-actions">
+      <button type="button" onClick={() => inputController?.requestCameraChange()}>CAMERA · C</button>
+      <button type="button" onClick={() => inputController?.requestReset()}>RESET · R</button>
+      <button type="button" onClick={onToggleAudio}>{audioEnabled ? 'AUDIO · ON' : 'AUDIO · OFF'}</button>
+      <button type="button" onClick={onExit}>EXIT RACE</button>
+    </div>
+  );
+});
 
 function App() {
   const quality = useGameStore((state) => state.quality);
@@ -177,10 +200,18 @@ function App() {
     if (audioEnabled) engineAudio.current?.start();
   };
 
-  const leaveRace = () => {
+  const toggleAudio = useCallback(() => {
+    setAudioEnabled((enabled) => {
+      const next = !enabled;
+      engineAudio.current?.setEnabled(next);
+      return next;
+    });
+  }, []);
+
+  const leaveRace = useCallback(() => {
     engineAudio.current?.stop();
     setScreen('home');
-  };
+  }, [setScreen]);
 
   const openGarage = () => {
     engineAudio.current?.stop();
@@ -324,16 +355,12 @@ function App() {
             <p className="race-message" role="status" aria-live="polite" aria-atomic="true">{raceState.message}</p>
           </div>
 
-          <div className="race-actions">
-            <button type="button" onClick={() => inputController?.requestCameraChange()}>CAMERA · C</button>
-            <button type="button" onClick={() => inputController?.requestReset()}>RESET · R</button>
-            <button type="button" onClick={() => setAudioEnabled((enabled) => {
-              const next = !enabled;
-              engineAudio.current?.setEnabled(next);
-              return next;
-            })}>{audioEnabled ? 'AUDIO · ON' : 'AUDIO · OFF'}</button>
-            <button type="button" onClick={leaveRace}>EXIT RACE</button>
-          </div>
+          <RaceActions
+            inputController={inputController}
+            audioEnabled={audioEnabled}
+            onToggleAudio={toggleAudio}
+            onExit={leaveRace}
+          />
         </section>
       )}
 
