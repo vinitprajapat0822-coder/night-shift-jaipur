@@ -16,7 +16,7 @@ test('home, garage purchase, upgrade and local save survive reload', async ({ pa
   await page.getByRole('button', { name: /ENTER GARAGE/i }).click();
   await expect(page.getByRole('heading', { name: /YOUR GARAGE/i })).toBeVisible();
 
-  const garage = page.getByRole('region', { name: 'Career series' });
+  const garage = page.locator('.event-panel');
   await expect(garage.getByRole('button', { name: /ROOKIE NIGHT RUN/i })).toBeEnabled();
   await expect(garage.getByRole('button', { name: /MIDNIGHT SPRINT/i })).toBeDisabled();
   await expect(garage.getByRole('button', { name: /PINK CITY GRAND PRIX/i })).toBeDisabled();

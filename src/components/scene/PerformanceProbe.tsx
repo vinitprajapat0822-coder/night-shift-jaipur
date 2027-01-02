@@ -40,7 +40,7 @@ export function PerformanceProbe({ enabled }: PerformanceProbeProps) {
     };
   }, [enabled]);
 
-  useFrame((state, delta) => {
+  useFrame((_, delta) => {
     if (!enabled || typeof window === 'undefined') return;
 
     const frameTime = Math.max(0, delta * 1000);
