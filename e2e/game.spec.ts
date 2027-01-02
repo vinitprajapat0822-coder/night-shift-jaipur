@@ -44,6 +44,9 @@ test('home, garage purchase, upgrade and local save survive reload', async ({ pa
 });
 
 test('race screen exposes rivals, timer and explicit race controls', async ({ page }) => {
+  // SwiftShader software rendering makes desktop pointer-stability checks much slower than a real GPU.
+  // Keep every assertion and interaction; allow this UI smoke test a bounded 90-second budget.
+  test.setTimeout(90_000);
   const pageErrors: string[] = [];
   page.on('pageerror', (error) => pageErrors.push(error.message));
 
