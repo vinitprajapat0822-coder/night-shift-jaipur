@@ -15,7 +15,7 @@
 
 ## Implemented in this Phase 6 slice
 
-- R3F Canvas switches to demand rendering on Home/Garage and continuous rendering only for an active race. Static menu screens therefore do not continuously redraw the 3D scene.
+- R3F Canvas switches to demand rendering on Home/Garage and continuous rendering only for an active race. Static menu screens therefore do not continuously redraw the 3D scene; the chase camera snaps to its static target while idle so it does not depend on a stopped animation loop.
 - Rapier physics is paused while the game is on Home or Garage and resumes for an active race. The fixed simulation timestep remains `1/60`; the physics system is not replaced.
 - The bounded puddle reflector is hidden outside an active race, avoiding its render pass while idle.
 - Pooled rain particles stop CPU buffer updates while inactive or reduced motion is enabled; the rain Points object is hidden for reduced-motion users.

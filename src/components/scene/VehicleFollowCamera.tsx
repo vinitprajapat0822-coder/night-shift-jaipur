@@ -8,11 +8,12 @@ interface VehicleFollowCameraProps {
   bodyRef: RefObject<RapierRigidBody | null>;
   controlsRef: MutableRefObject<InputSnapshot>;
   reducedMotion: boolean;
+  active: boolean;
 }
 
 const CAMERA_LOOK_OFFSET = new THREE.Vector3(0, 0.8, 0);
 
-export function VehicleFollowCamera({ bodyRef, controlsRef, reducedMotion }: VehicleFollowCameraProps) {
+export function VehicleFollowCamera({ bodyRef, controlsRef, reducedMotion, active }: VehicleFollowCameraProps) {
   const camera = useThree((state) => state.camera);
   const desiredPosition = useRef(new THREE.Vector3());
   const lookTarget = useRef(new THREE.Vector3());
@@ -50,7 +51,8 @@ export function VehicleFollowCamera({ bodyRef, controlsRef, reducedMotion }: Veh
 
     const followSpeed = reducedMotion ? 4.5 : 7.5;
     const interpolation = 1 - Math.exp(-followSpeed * Math.max(0, delta));
-    camera.position.lerp(desiredPosition.current, interpolation);
+    if (active) camera.position.lerp(desiredPosition.current, interpolation);
+    else camera.position.copy(desiredPosition.current);
     camera.up.set(0, 1, 0);
     camera.lookAt(lookTarget.current);
   });

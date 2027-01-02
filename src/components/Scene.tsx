@@ -135,7 +135,7 @@ function SceneComponent({ quality, inputController, active, reducedMotion, onTel
             rivalPaceMultiplier={rivalPaceMultiplier}
           />
         </Physics>
-        <VehicleFollowCamera bodyRef={bodyRef} controlsRef={controlsRef} reducedMotion={reducedMotion} />
+        <VehicleFollowCamera bodyRef={bodyRef} controlsRef={controlsRef} reducedMotion={reducedMotion} active={active} />
       </Suspense>
     </Canvas>
   );
