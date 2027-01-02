@@ -276,12 +276,12 @@ function App() {
             <div className="wheel-status">{telemetry.groundedWheels}/4 WHEELS IN CONTACT</div>
           </div>
 
-          <div className="race-progress-card" aria-live="polite">
+          <div className="race-progress-card">
             <div className="race-progress-heading">
               <span className="hud-label">{selectedEvent.name}</span>
               <strong>{raceState.status === 'finished' ? 'FINISHED' : raceState.status === 'racing' ? `LAP ${raceState.lap} / ${raceState.totalLaps}` : 'READY'}</strong>
             </div>
-            <div className="race-clock">{formatRaceTime(raceState.elapsedMs)}</div>
+            <div className="race-clock" role="timer" aria-label="Elapsed race time" aria-live="off">{formatRaceTime(raceState.elapsedMs)}</div>
             <div className="checkpoint-row" aria-label={`${raceState.checkpointsPassed} of 3 checkpoints passed`}>
               {[1, 2, 3].map((checkpoint) => (
                 <span key={checkpoint} className={raceState.checkpointsPassed >= checkpoint ? 'checkpoint-chip passed' : 'checkpoint-chip'}>
@@ -293,7 +293,7 @@ function App() {
               <span>LAST {formatRaceTime(raceState.lastLapMs)}</span>
               <span>BEST {formatRaceTime(raceState.bestLapMs)}</span>
             </div>
-            <p className="race-message">{raceState.message}</p>
+            <p className="race-message" role="status" aria-live="polite" aria-atomic="true">{raceState.message}</p>
           </div>
 
           <div className="race-actions">

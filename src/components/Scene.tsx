@@ -90,7 +90,7 @@ export function Scene({ quality, inputController, active, reducedMotion, onTelem
 
         <Road />
         <CityBlocks count={profile.buildingCount} />
-        {profile.reflections && <BoundedPuddleReflector resolution={profile.reflectionResolution} />}
+        {profile.reflections && <BoundedPuddleReflector resolution={profile.reflectionResolution} active={active} />}
         {profile.rainParticleCount > 0 && (
           <RainParticles
             bodyRef={bodyRef}
