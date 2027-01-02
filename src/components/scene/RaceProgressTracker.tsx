@@ -1,4 +1,4 @@
-import { useRef, type MutableRefObject, type RefObject } from 'react';
+import { useEffect, useRef, type MutableRefObject, type RefObject } from 'react';
 import { useFrame } from '@react-three/fiber';
 import type { RapierRigidBody } from '@react-three/rapier';
 import * as THREE from 'three';
@@ -17,14 +17,22 @@ interface RaceProgressTrackerProps {
   controlsRef: MutableRefObject<InputSnapshot>;
   active: boolean;
   onUpdate: (state: RaceTimingState) => void;
+  sessionId: number;
 }
 
-export function RaceProgressTracker({ bodyRef, controlsRef, active, onUpdate }: RaceProgressTrackerProps) {
+export function RaceProgressTracker({ bodyRef, controlsRef, active, onUpdate, sessionId }: RaceProgressTrackerProps) {
   const previousPosition = useRef(new THREE.Vector3());
   const currentPosition = useRef(new THREE.Vector3());
   const hasPreviousPosition = useRef(false);
   const state = useRef(createInitialRaceState());
   const lastClockUpdate = useRef(0);
+
+  useEffect(() => {
+    state.current = createInitialRaceState();
+    hasPreviousPosition.current = false;
+    lastClockUpdate.current = performance.now();
+    onUpdate(state.current);
+  }, [onUpdate, sessionId]);
 
   useFrame(() => {
     const chassis = bodyRef.current;

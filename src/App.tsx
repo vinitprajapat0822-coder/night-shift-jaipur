@@ -55,6 +55,7 @@ function App() {
   const [inputController, setInputController] = useState<InputController | null>(null);
   const [telemetry, setTelemetry] = useState<VehicleTelemetry>(createEmptyTelemetry);
   const [raceState, setRaceState] = useState<RaceTimingState>(createInitialRaceState);
+  const [raceSessionId, setRaceSessionId] = useState(0);
   const isDriving = screen === 'race';
 
   useEffect(() => {
@@ -73,6 +74,7 @@ function App() {
 
   const startDrive = () => {
     setRaceState(createInitialRaceState());
+    setRaceSessionId((currentSession) => currentSession + 1);
     setScreen('race');
   };
 
@@ -86,6 +88,7 @@ function App() {
           reducedMotion={reducedMotion}
           onTelemetry={handleTelemetry}
           onRaceUpdate={handleRaceUpdate}
+          raceSessionId={raceSessionId}
         />
       </div>
 

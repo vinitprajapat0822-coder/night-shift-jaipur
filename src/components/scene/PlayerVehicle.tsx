@@ -12,6 +12,7 @@ interface PlayerVehicleProps {
   inputController: InputController | null;
   active: boolean;
   onTelemetry: (telemetry: VehicleTelemetry) => void;
+  sessionId: number;
 }
 
 export function PlayerVehicle({
@@ -20,6 +21,7 @@ export function PlayerVehicle({
   inputController,
   active,
   onTelemetry,
+  sessionId,
 }: PlayerVehicleProps) {
   const { world, rapier } = useRapier();
   const vehicleRef = useRef<ReturnType<typeof world.createVehicleController> | null>(null);
@@ -61,6 +63,17 @@ export function PlayerVehicle({
       vehicleRef.current = null;
     };
   }, [bodyRef, world]);
+
+  useEffect(() => {
+    const chassis = bodyRef.current;
+    if (!chassis) return;
+    const [x, y, z] = VEHICLE_TUNING.spawnPosition;
+    chassis.setTranslation({ x, y, z }, true);
+    chassis.setRotation({ x: 0, y: 0, z: 0, w: 1 }, true);
+    chassis.setLinvel({ x: 0, y: 0, z: 0 }, true);
+    chassis.setAngvel({ x: 0, y: 0, z: 0 }, true);
+    chassis.wakeUp();
+  }, [bodyRef, sessionId]);
 
   useBeforePhysicsStep(() => {
     const vehicle = vehicleRef.current;

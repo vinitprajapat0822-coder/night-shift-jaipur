@@ -23,9 +23,10 @@ interface SceneProps {
   reducedMotion: boolean;
   onTelemetry: (telemetry: VehicleTelemetry) => void;
   onRaceUpdate: (state: RaceTimingState) => void;
+  raceSessionId: number;
 }
 
-export function Scene({ quality, inputController, active, reducedMotion, onTelemetry, onRaceUpdate }: SceneProps) {
+export function Scene({ quality, inputController, active, reducedMotion, onTelemetry, onRaceUpdate, raceSessionId }: SceneProps) {
   const profile = QUALITY_PROFILES[quality];
   const bodyRef = useRef<RapierRigidBody | null>(null);
   const controlsRef: MutableRefObject<InputSnapshot> = useRef({
@@ -89,12 +90,14 @@ export function Scene({ quality, inputController, active, reducedMotion, onTelem
             inputController={inputController}
             active={active}
             onTelemetry={onTelemetry}
+            sessionId={raceSessionId}
           />
           <RaceProgressTracker
             bodyRef={bodyRef}
             controlsRef={controlsRef}
             active={active}
             onUpdate={onRaceUpdate}
+            sessionId={raceSessionId}
           />
         </Physics>
         <VehicleFollowCamera bodyRef={bodyRef} controlsRef={controlsRef} reducedMotion={reducedMotion} />
