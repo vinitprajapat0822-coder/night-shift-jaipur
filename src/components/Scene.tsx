@@ -1,4 +1,4 @@
-import { Suspense, useCallback, useRef, type MutableRefObject } from 'react';
+import { memo, Suspense, useCallback, useRef, type MutableRefObject } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { CuboidCollider, Physics, RigidBody, type RapierRigidBody } from '@react-three/rapier';
 import { Environment, Lightformer, SoftShadows } from '@react-three/drei';
@@ -35,7 +35,7 @@ interface SceneProps {
   rivalPaceMultiplier: number;
 }
 
-export function Scene({ quality, inputController, active, reducedMotion, onTelemetry, onRaceUpdate, onLeaderboardUpdate, raceSessionId, vehicleId, carColor, performance, rivalPaceMultiplier }: SceneProps) {
+function SceneComponent({ quality, inputController, active, reducedMotion, onTelemetry, onRaceUpdate, onLeaderboardUpdate, raceSessionId, vehicleId, carColor, performance, rivalPaceMultiplier }: SceneProps) {
   const profile = QUALITY_PROFILES[quality];
   const bodyRef = useRef<RapierRigidBody | null>(null);
   const playerRaceStateRef = useRef(createInitialRaceState());
@@ -140,3 +140,5 @@ export function Scene({ quality, inputController, active, reducedMotion, onTelem
     </Canvas>
   );
 }
+
+export const Scene = memo(SceneComponent);

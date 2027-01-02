@@ -21,6 +21,7 @@
 - Pooled rain particles stop CPU buffer updates while inactive or reduced motion is enabled; the rain Points object is hidden for reduced-motion users.
 - Rain respawn time bucketing is calculated once per frame rather than repeatedly inside the particle loop.
 - The chase camera's fixed look-target offset vector is reused instead of allocating a new `THREE.Vector3` on every frame.
+- The scene component is memoized so frequent HUD-only telemetry, race-clock and leaderboard state updates do not unnecessarily reconcile the full R3F scene subtree when its gameplay props are unchanged.
 - The elapsed race timer is no longer part of a polite live region that changes ten times per second. It is exposed as a timer with live announcements disabled; the checkpoint/race message is the polite status region.
 - Initial reduced-motion state reads the operating-system `prefers-reduced-motion: reduce` setting. The in-game control remains available to change it for the current session.
 
