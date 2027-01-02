@@ -49,6 +49,7 @@ export function Scene({ quality, inputController, active, reducedMotion, onTelem
 
   return (
     <Canvas
+      frameloop={active ? 'always' : 'demand'}
       shadows={profile.shadows}
       dpr={profile.dpr}
       camera={{ position: [0, 3.8, -3.8], fov: 54, near: 0.1, far: 220 }}
