@@ -187,7 +187,7 @@ export function createCircuitMeshData(): CircuitMeshData {
   const colliderIndices = new Uint32Array(roadIndices.length + wallIndices.length);
   colliderIndices.set(roadIndices, 0);
   for (let index = 0; index < wallIndices.length; index += 1) {
-    colliderIndices[roadIndices.length + index] = wallIndices[index] + roadVertexCount;
+    colliderIndices[roadIndices.length + index] = (wallIndices[index] ?? 0) + roadVertexCount;
   }
 
   return {

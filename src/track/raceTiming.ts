@@ -15,7 +15,7 @@ export interface RaceTimingState {
   message: string;
 }
 
-export function createInitialRaceState(totalLaps = CIRCUIT_CONFIG.totalLaps): RaceTimingState {
+export function createInitialRaceState(totalLaps: number = CIRCUIT_CONFIG.totalLaps): RaceTimingState {
   return {
     status: 'ready',
     lap: 0,
