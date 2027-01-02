@@ -83,6 +83,8 @@ function App() {
   const [telemetry, setTelemetry] = useState<VehicleTelemetry>(createEmptyTelemetry);
   const [raceState, setRaceState] = useState<RaceTimingState>(createInitialRaceState);
   const [leaderboard, setLeaderboard] = useState<LeaderboardRow[]>(createInitialLeaderboard);
+  const telemetrySnapshotRef = useRef(createEmptyTelemetry());
+  const leaderboardSnapshotRef = useRef(createInitialLeaderboard());
   const [raceSessionId, setRaceSessionId] = useState(0);
   const [raceKey, setRaceKey] = useState('');
   const [raceResult, setRaceResult] = useState<{ place: number; credits: number; eventName: string } | null>(null);
@@ -115,7 +117,16 @@ function App() {
   }, []);
 
   const handleTelemetry = useCallback((next: VehicleTelemetry) => {
-    setTelemetry(next);
+    const previous = telemetrySnapshotRef.current;
+    if (
+      previous.speedKmh !== next.speedKmh ||
+      previous.gear !== next.gear ||
+      previous.rpm !== next.rpm ||
+      previous.groundedWheels !== next.groundedWheels
+    ) {
+      telemetrySnapshotRef.current = next;
+      setTelemetry(next);
+    }
     if (isDriving && audioEnabled) engineAudio.current?.update(next.rpm, next.speedKmh);
   }, [audioEnabled, isDriving]);
 
@@ -126,13 +137,28 @@ function App() {
       setRaceKey(nextRaceKey);
       settledRaceKeyRef.current = null;
       setRaceResult(null);
-      setLeaderboard(createInitialLeaderboard());
+      const initialLeaderboard = createInitialLeaderboard();
+      leaderboardSnapshotRef.current = initialLeaderboard;
+      setLeaderboard(initialLeaderboard);
     }
     previousRaceStatusRef.current = next.status;
     setRaceState(next);
   }, []);
 
   const handleLeaderboardUpdate = useCallback((next: LeaderboardRow[]) => {
+    const previous = leaderboardSnapshotRef.current;
+    const visibleOrderChanged =
+      next.length !== previous.length ||
+      next.some((row, index) => {
+        const previousRow = previous[index];
+        return !previousRow ||
+          previousRow.id !== row.id ||
+          previousRow.place !== row.place ||
+          previousRow.lap !== row.lap ||
+          previousRow.status !== row.status;
+      });
+    if (!visibleOrderChanged) return;
+    leaderboardSnapshotRef.current = next;
     setLeaderboard(next);
   }, []);
 
@@ -143,7 +169,9 @@ function App() {
     setRaceResult(null);
     setRaceState(createInitialRaceState());
     previousRaceStatusRef.current = 'ready';
-    setLeaderboard(createInitialLeaderboard());
+    const initialLeaderboard = createInitialLeaderboard();
+    leaderboardSnapshotRef.current = initialLeaderboard;
+    setLeaderboard(initialLeaderboard);
     setRaceSessionId((currentSession) => currentSession + 1);
     setScreen('race');
     if (audioEnabled) engineAudio.current?.start();
