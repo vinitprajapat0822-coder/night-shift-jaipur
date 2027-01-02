@@ -3,7 +3,7 @@ import type { InputSnapshot } from '../systems/input';
 export const VEHICLE_TUNING = {
   massKg: 1180,
   chassisHalfExtents: [0.78, 0.18, 1.5] as const,
-  spawnPosition: [0, 0.7, 4] as const,
+  spawnPosition: [0, 0.7, -32] as const,
   wheelRadius: 0.34,
   wheelWidth: 0.24,
   suspensionRestLength: 0.24,
@@ -92,7 +92,6 @@ export function computeVehicleCommand(
   let engineForcePerWheel = 0;
   let brakeForcePerWheel = 0;
 
-  // Brake input slows forward motion first, then becomes reverse when nearly stopped.
   if (brake > 0.01) {
     if (speed > 0.75) {
       brakeForcePerWheel = brake * VEHICLE_TUNING.serviceBrakeForcePerWheel;
@@ -106,7 +105,6 @@ export function computeVehicleCommand(
       engineForcePerWheel = reverseForce === 0 ? 0 : -reverseForce;
     }
   } else if (throttle > 0.01) {
-    // Forward throttle first releases reverse motion instead of instantly changing direction.
     if (speed < -0.75) {
       brakeForcePerWheel = throttle * VEHICLE_TUNING.serviceBrakeForcePerWheel;
     } else {

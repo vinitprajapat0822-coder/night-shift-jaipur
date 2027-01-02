@@ -1,10 +1,12 @@
 import { Suspense, useRef, type MutableRefObject } from 'react';
 import { Canvas } from '@react-three/fiber';
-import { Physics, type RapierRigidBody } from '@react-three/rapier';
+import { CuboidCollider, Physics, RigidBody, type RapierRigidBody } from '@react-three/rapier';
 import { Environment, Lightformer, SoftShadows } from '@react-three/drei';
 import * as THREE from 'three';
 import { CityBlocks } from './scene/CityBlocks';
 import { Road } from './scene/Road';
+import { CircuitTrack } from './scene/CircuitTrack';
+import { RaceProgressTracker } from './scene/RaceProgressTracker';
 import { PhysicsReady } from './scene/PhysicsReady';
 import { PlayerVehicle } from './scene/PlayerVehicle';
 import { VehicleFollowCamera } from './scene/VehicleFollowCamera';
@@ -12,6 +14,7 @@ import { QUALITY_PROFILES, type QualityLevel } from '../config/quality';
 import { NIGHT_SHIFT_PINK_CITY } from '../config/nightShiftTheme';
 import type { InputController, InputSnapshot } from '../systems/input';
 import type { VehicleTelemetry } from '../physics/vehicleDynamics';
+import type { RaceTimingState } from '../track/raceTiming';
 
 interface SceneProps {
   quality: QualityLevel;
@@ -19,9 +22,10 @@ interface SceneProps {
   active: boolean;
   reducedMotion: boolean;
   onTelemetry: (telemetry: VehicleTelemetry) => void;
+  onRaceUpdate: (state: RaceTimingState) => void;
 }
 
-export function Scene({ quality, inputController, active, reducedMotion, onTelemetry }: SceneProps) {
+export function Scene({ quality, inputController, active, reducedMotion, onTelemetry, onRaceUpdate }: SceneProps) {
   const profile = QUALITY_PROFILES[quality];
   const bodyRef = useRef<RapierRigidBody | null>(null);
   const controlsRef: MutableRefObject<InputSnapshot> = useRef({
@@ -32,7 +36,7 @@ export function Scene({ quality, inputController, active, reducedMotion, onTelem
     <Canvas
       shadows={profile.shadows}
       dpr={profile.dpr}
-      camera={{ position: [0, 3.8, -3.8], fov: 54, near: 0.1, far: 180 }}
+      camera={{ position: [0, 3.8, -3.8], fov: 54, near: 0.1, far: 220 }}
       gl={{ antialias: true, powerPreference: 'high-performance', alpha: false }}
       onCreated={({ gl, scene }) => {
         gl.shadowMap.enabled = profile.shadows;
@@ -44,7 +48,7 @@ export function Scene({ quality, inputController, active, reducedMotion, onTelem
     >
       <Suspense fallback={null}>
         <color attach="background" args={[NIGHT_SHIFT_PINK_CITY.skyTop]} />
-        <fog attach="fog" args={[NIGHT_SHIFT_PINK_CITY.fog, NIGHT_SHIFT_PINK_CITY.fogNear, NIGHT_SHIFT_PINK_CITY.fogFar]} />
+        <fog attach="fog" args={[NIGHT_SHIFT_PINK_CITY.fog, 30, 125]} />
         <ambientLight intensity={NIGHT_SHIFT_PINK_CITY.ambientIntensity} color={NIGHT_SHIFT_PINK_CITY.ambient} />
         <hemisphereLight args={[NIGHT_SHIFT_PINK_CITY.coolFill, NIGHT_SHIFT_PINK_CITY.ground, 0.55]} />
         <directionalLight
@@ -54,10 +58,10 @@ export function Scene({ quality, inputController, active, reducedMotion, onTelem
           castShadow={profile.shadows}
           shadow-mapSize-width={1024}
           shadow-mapSize-height={1024}
-          shadow-camera-left={-14}
-          shadow-camera-right={14}
-          shadow-camera-top={18}
-          shadow-camera-bottom={-18}
+          shadow-camera-left={-42}
+          shadow-camera-right={42}
+          shadow-camera-top={52}
+          shadow-camera-bottom={-52}
           shadow-bias={-0.0001}
         />
         <pointLight position={[-5, 3, -4]} intensity={18} color={NIGHT_SHIFT_PINK_CITY.violetAccent} distance={24} />
@@ -68,9 +72,16 @@ export function Scene({ quality, inputController, active, reducedMotion, onTelem
           <Lightformer form="rect" intensity={1.2} color={NIGHT_SHIFT_PINK_CITY.violetAccent} position={[8, 3, -3]} rotation={[0, -Math.PI / 2, 0]} scale={[8, 3, 1]} />
         </Environment>
         {profile.shadows && <SoftShadows size={18} samples={8} focus={0.25} />}
+
         <Road />
-        <CityBlocks count={profile.buildingCount} />
+        <group position={[48, -0.15, 0]}><CityBlocks count={profile.buildingCount} /></group>
+        <group position={[-48, -0.15, 0]}><CityBlocks count={profile.buildingCount} /></group>
+
         <Physics gravity={[0, -9.81, 0]} timeStep={1 / 60}>
+          <RigidBody type="fixed" colliders={false}>
+            <CuboidCollider args={[100, 0.2, 100]} position={[0, -0.42, 0]} friction={0.9} />
+          </RigidBody>
+          <CircuitTrack />
           <PhysicsReady />
           <PlayerVehicle
             bodyRef={bodyRef}
@@ -78,6 +89,12 @@ export function Scene({ quality, inputController, active, reducedMotion, onTelem
             inputController={inputController}
             active={active}
             onTelemetry={onTelemetry}
+          />
+          <RaceProgressTracker
+            bodyRef={bodyRef}
+            controlsRef={controlsRef}
+            active={active}
+            onUpdate={onRaceUpdate}
           />
         </Physics>
         <VehicleFollowCamera bodyRef={bodyRef} controlsRef={controlsRef} reducedMotion={reducedMotion} />

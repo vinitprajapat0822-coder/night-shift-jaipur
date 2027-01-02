@@ -133,81 +133,75 @@ export function PlayerVehicle({
   });
 
   return (
-    <>
-      <RigidBody type="fixed" colliders={false}>
-        <CuboidCollider args={[30, 0.2, 35]} position={[0, -0.2, -4]} friction={1.25} />
-      </RigidBody>
+    <RigidBody
+      ref={bodyRef}
+      position={VEHICLE_TUNING.spawnPosition}
+      type="dynamic"
+      colliders={false}
+      mass={VEHICLE_TUNING.massKg}
+      linearDamping={0.035}
+      angularDamping={0.9}
+      canSleep={false}
+      ccd
+    >
+      <CuboidCollider args={[...VEHICLE_TUNING.chassisHalfExtents]} friction={0.8} restitution={0.02} />
 
-      <RigidBody
-        ref={bodyRef}
-        position={VEHICLE_TUNING.spawnPosition}
-        type="dynamic"
-        colliders={false}
-        mass={VEHICLE_TUNING.massKg}
-        linearDamping={0.035}
-        angularDamping={0.9}
-        canSleep={false}
-        ccd
-      >
-        <CuboidCollider args={[...VEHICLE_TUNING.chassisHalfExtents]} friction={0.8} restitution={0.02} />
+      <group>
+        <RoundedBox args={[1.62, 0.32, 3.12]} radius={0.13} smoothness={5} position={[0, 0.01, 0]} castShadow receiveShadow>
+          <meshPhysicalMaterial
+            color="#13b9db"
+            metalness={0.72}
+            roughness={0.22}
+            clearcoat={1}
+            clearcoatRoughness={0.09}
+            envMapIntensity={1.35}
+          />
+        </RoundedBox>
 
-        <group>
-          <RoundedBox args={[1.62, 0.32, 3.12]} radius={0.13} smoothness={5} position={[0, 0.01, 0]} castShadow receiveShadow>
-            <meshPhysicalMaterial
-              color="#13b9db"
-              metalness={0.72}
-              roughness={0.22}
-              clearcoat={1}
-              clearcoatRoughness={0.09}
-              envMapIntensity={1.35}
-            />
-          </RoundedBox>
+        <RoundedBox args={[1.3, 0.48, 1.52]} radius={0.16} smoothness={5} position={[0, 0.31, -0.12]} castShadow>
+          <meshPhysicalMaterial color="#101b30" metalness={0.5} roughness={0.17} clearcoat={0.85} clearcoatRoughness={0.12} />
+        </RoundedBox>
 
-          <RoundedBox args={[1.3, 0.48, 1.52]} radius={0.16} smoothness={5} position={[0, 0.31, -0.12]} castShadow>
-            <meshPhysicalMaterial color="#101b30" metalness={0.5} roughness={0.17} clearcoat={0.85} clearcoatRoughness={0.12} />
-          </RoundedBox>
+        <RoundedBox args={[1.18, 0.33, 1.34]} radius={0.1} smoothness={4} position={[0, 0.34, -0.1]}>
+          <meshPhysicalMaterial color="#071421" metalness={0.2} roughness={0.08} transmission={0.08} transparent opacity={0.9} />
+        </RoundedBox>
 
-          <RoundedBox args={[1.18, 0.33, 1.34]} radius={0.1} smoothness={4} position={[0, 0.34, -0.1]}>
-            <meshPhysicalMaterial color="#071421" metalness={0.2} roughness={0.08} transmission={0.08} transparent opacity={0.9} />
-          </RoundedBox>
+        <mesh position={[0, -0.13, 1.57]} castShadow>
+          <boxGeometry args={[1.38, 0.07, 0.13]} />
+          <meshStandardMaterial color="#07131e" metalness={0.7} roughness={0.3} />
+        </mesh>
 
-          <mesh position={[0, -0.13, 1.57]} castShadow>
-            <boxGeometry args={[1.38, 0.07, 0.13]} />
-            <meshStandardMaterial color="#07131e" metalness={0.7} roughness={0.3} />
+        {[-0.52, 0.52].map((x) => (
+          <mesh key={x} position={[x, 0.08, 1.58]}>
+            <boxGeometry args={[0.38, 0.09, 0.035]} />
+            <meshStandardMaterial color="#e9fbff" emissive="#b9f5ff" emissiveIntensity={2.2} />
           </mesh>
+        ))}
 
-          {[-0.52, 0.52].map((x) => (
-            <mesh key={x} position={[x, 0.08, 1.58]}>
-              <boxGeometry args={[0.38, 0.09, 0.035]} />
-              <meshStandardMaterial color="#e9fbff" emissive="#b9f5ff" emissiveIntensity={2.2} />
-            </mesh>
-          ))}
+        <mesh position={[0, 0.06, -1.58]}>
+          <boxGeometry args={[0.94, 0.08, 0.035]} />
+          <meshStandardMaterial color="#ff315d" emissive="#ff174d" emissiveIntensity={2.1} />
+        </mesh>
 
-          <mesh position={[0, 0.06, -1.58]}>
-            <boxGeometry args={[0.94, 0.08, 0.035]} />
-            <meshStandardMaterial color="#ff315d" emissive="#ff174d" emissiveIntensity={2.1} />
-          </mesh>
-
-          {WHEEL_LAYOUT.map((wheel, index) => (
-            <group
-              key={wheel.name}
-              ref={(node) => { steeringGroups.current[index] = node; }}
-              position={[wheel.x, wheel.y - VEHICLE_TUNING.suspensionRestLength, wheel.z]}
-            >
-              <group ref={(node) => { spinningGroups.current[index] = node; }}>
-                <mesh rotation={[0, 0, Math.PI / 2]} castShadow receiveShadow>
-                  <cylinderGeometry args={[VEHICLE_TUNING.wheelRadius, VEHICLE_TUNING.wheelRadius, VEHICLE_TUNING.wheelWidth, 28]} />
-                  <meshStandardMaterial color="#07090d" roughness={0.94} metalness={0.03} />
-                </mesh>
-                <mesh rotation={[0, 0, Math.PI / 2]}>
-                  <cylinderGeometry args={[0.15, 0.15, VEHICLE_TUNING.wheelWidth + 0.012, 20]} />
-                  <meshStandardMaterial color="#73849a" roughness={0.32} metalness={0.86} />
-                </mesh>
-              </group>
+        {WHEEL_LAYOUT.map((wheel, index) => (
+          <group
+            key={wheel.name}
+            ref={(node) => { steeringGroups.current[index] = node; }}
+            position={[wheel.x, wheel.y - VEHICLE_TUNING.suspensionRestLength, wheel.z]}
+          >
+            <group ref={(node) => { spinningGroups.current[index] = node; }}>
+              <mesh rotation={[0, 0, Math.PI / 2]} castShadow receiveShadow>
+                <cylinderGeometry args={[VEHICLE_TUNING.wheelRadius, VEHICLE_TUNING.wheelRadius, VEHICLE_TUNING.wheelWidth, 28]} />
+                <meshStandardMaterial color="#07090d" roughness={0.94} metalness={0.03} />
+              </mesh>
+              <mesh rotation={[0, 0, Math.PI / 2]}>
+                <cylinderGeometry args={[0.15, 0.15, VEHICLE_TUNING.wheelWidth + 0.012, 20]} />
+                <meshStandardMaterial color="#73849a" roughness={0.32} metalness={0.86} />
+              </mesh>
             </group>
-          ))}
-        </group>
-      </RigidBody>
-    </>
+          </group>
+        ))}
+      </group>
+    </RigidBody>
   );
 }

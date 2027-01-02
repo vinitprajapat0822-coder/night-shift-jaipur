@@ -4,6 +4,11 @@ import { useGameStore } from './store/gameStore';
 import type { QualityLevel } from './config/quality';
 import { createEmptyTelemetry, type VehicleTelemetry } from './physics/vehicleDynamics';
 import { InputController, type VirtualControl } from './systems/input';
+import {
+  createInitialRaceState,
+  formatRaceTime,
+  type RaceTimingState,
+} from './track/raceTiming';
 
 const qualityOptions: QualityLevel[] = ['low', 'medium', 'high'];
 
@@ -49,6 +54,7 @@ function App() {
   const physicsReady = useGameStore((state) => state.physicsReady);
   const [inputController, setInputController] = useState<InputController | null>(null);
   const [telemetry, setTelemetry] = useState<VehicleTelemetry>(createEmptyTelemetry);
+  const [raceState, setRaceState] = useState<RaceTimingState>(createInitialRaceState);
   const isDriving = screen === 'race';
 
   useEffect(() => {
@@ -61,6 +67,15 @@ function App() {
     setTelemetry(next);
   }, []);
 
+  const handleRaceUpdate = useCallback((next: RaceTimingState) => {
+    setRaceState(next);
+  }, []);
+
+  const startDrive = () => {
+    setRaceState(createInitialRaceState());
+    setScreen('race');
+  };
+
   return (
     <main className={reducedMotion ? 'app-shell reduce-motion' : 'app-shell'}>
       <div className="scene-layer" aria-hidden="true">
@@ -70,6 +85,7 @@ function App() {
           active={isDriving}
           reducedMotion={reducedMotion}
           onTelemetry={handleTelemetry}
+          onRaceUpdate={handleRaceUpdate}
         />
       </div>
 
@@ -81,9 +97,9 @@ function App() {
         <div className="topbar-right">
           <span className="status-pill" role="status" aria-live="polite">
             <i className={physicsReady ? 'status-dot ready' : 'status-dot'} />
-            {physicsReady ? (isDriving ? 'DRIVE SYSTEM ONLINE' : 'PHYSICS READY') : 'INITIALIZING PHYSICS'}
+            {physicsReady ? (isDriving ? 'CIRCUIT SYSTEM ONLINE' : 'PHYSICS READY') : 'INITIALIZING PHYSICS'}
           </span>
-          <span className="edition-label">PINK CITY / PHASE 01</span>
+          <span className="edition-label">PINK CITY / PHASE 02</span>
         </div>
       </header>
 
@@ -92,17 +108,17 @@ function App() {
           <div className="hero-copy">
             <p className="eyebrow"><span className="eyebrow-line" /> THE CITY NEVER SLEEPS</p>
             <h1 id="hero-title">OWN THE<br /><span>NIGHT.</span></h1>
-            <p className="hero-description">The driving foundation is online. Take control of the player car, test the suspension, and learn the Pink City circuit.</p>
+            <p className="hero-description">The Pink City circuit is open. Drive the full loop, hit every checkpoint in sequence, and complete the three-lap night run.</p>
             <div className="hero-actions">
-              <button className="primary-button" type="button" onClick={() => setScreen('race')} disabled={!physicsReady}>
-                <span className="button-icon">▶</span> START DRIVE <span className="button-arrow">↗</span>
+              <button className="primary-button" type="button" onClick={startDrive} disabled={!physicsReady}>
+                <span className="button-icon">▶</span> START RACE <span className="button-arrow">↗</span>
               </button>
-              <span className="phase-note">{physicsReady ? 'WASD / ARROWS / TOUCH CONTROLS' : 'LOADING VEHICLE PHYSICS'}</span>
+              <span className="phase-note">{physicsReady ? '3 LAPS · 3 CHECKPOINTS · CLOSED CIRCUIT' : 'LOADING CIRCUIT PHYSICS'}</span>
             </div>
             <div className="hero-meta">
               <div><span className="meta-number">01</span><span className="meta-label">PLAYER CAR</span></div>
-              <div><span className="meta-number">04</span><span className="meta-label">RAYCAST WHEELS</span></div>
-              <div><span className="meta-number">01</span><span className="meta-label">FOLLOW CAMERA</span></div>
+              <div><span className="meta-number">03</span><span className="meta-label">LAPS TO FINISH</span></div>
+              <div><span className="meta-number">03</span><span className="meta-label">CHECKPOINTS</span></div>
             </div>
           </div>
 
@@ -113,7 +129,7 @@ function App() {
           </div>
         </section>
       ) : (
-        <section className="race-hud" aria-label="Driving telemetry">
+        <section className="race-hud" aria-label="Race and driving telemetry">
           <div className="speed-card" aria-live="off">
             <span className="hud-label">SPEED</span>
             <div className="speed-value">{String(telemetry.speedKmh).padStart(3, '0')}<small> KM/H</small></div>
@@ -121,10 +137,31 @@ function App() {
             <div className="gear-row"><span>GEAR</span><strong>{telemetry.gear}</strong><span>RPM</span><strong>{telemetry.rpm.toLocaleString('en-IN')}</strong></div>
             <div className="wheel-status">{telemetry.groundedWheels}/4 WHEELS IN CONTACT</div>
           </div>
+
+          <div className="race-progress-card" aria-live="polite">
+            <div className="race-progress-heading">
+              <span className="hud-label">PINK CITY CIRCUIT</span>
+              <strong>{raceState.status === 'finished' ? 'FINISHED' : raceState.status === 'racing' ? `LAP ${raceState.lap} / ${raceState.totalLaps}` : 'READY'}</strong>
+            </div>
+            <div className="race-clock">{formatRaceTime(raceState.elapsedMs)}</div>
+            <div className="checkpoint-row" aria-label={`${raceState.checkpointsPassed} of 3 checkpoints passed`}>
+              {[1, 2, 3].map((checkpoint) => (
+                <span key={checkpoint} className={raceState.checkpointsPassed >= checkpoint ? 'checkpoint-chip passed' : 'checkpoint-chip'}>
+                  CP {checkpoint}
+                </span>
+              ))}
+            </div>
+            <div className="race-time-meta">
+              <span>LAST {formatRaceTime(raceState.lastLapMs)}</span>
+              <span>BEST {formatRaceTime(raceState.bestLapMs)}</span>
+            </div>
+            <p className="race-message">{raceState.message}</p>
+          </div>
+
           <div className="race-actions">
             <button type="button" onClick={() => inputController?.requestCameraChange()}>CAMERA · C</button>
             <button type="button" onClick={() => inputController?.requestReset()}>RESET · R</button>
-            <button type="button" onClick={() => setScreen('home')}>EXIT DRIVE</button>
+            <button type="button" onClick={() => setScreen('home')}>EXIT RACE</button>
           </div>
         </section>
       )}
@@ -149,9 +186,9 @@ function App() {
 
       <footer className="bottom-panel">
         <div className="panel-left">
-          <span className="panel-kicker">{isDriving ? 'PHASE 01 / LIVE DRIVE' : 'DRIVING FOUNDATION'}</span>
-          <strong>{isDriving ? 'PLAYER VEHICLE ONLINE' : 'THE PINK CITY IS WAKING UP'}</strong>
-          <span className="panel-subtitle">{isDriving ? 'RWD · Four raycast suspension wheels · Smooth chase camera' : 'Night Shift palette port · Wet-road PBR response · Procedural city blocks'}</span>
+          <span className="panel-kicker">{isDriving ? 'PHASE 02 / CIRCUIT RUN' : 'CLOSED-CIRCUIT RACING'}</span>
+          <strong>{isDriving ? (raceState.status === 'finished' ? 'RACE COMPLETE' : 'CHECKPOINTS IN SEQUENCE' ) : 'THE PINK CITY IS WAKING UP'}</strong>
+          <span className="panel-subtitle">{isDriving ? 'Closed spline circuit · Static barriers · Start/finish timing · 3 checkpoints' : 'Night Shift palette port · Wet-road PBR response · Procedural city blocks'}</span>
         </div>
         <div className="panel-controls">
           <label className="setting-label" htmlFor="quality-select">QUALITY</label>
@@ -160,7 +197,7 @@ function App() {
           </select>
           <label className="motion-toggle"><input type="checkbox" checked={reducedMotion} onChange={(event) => setReducedMotion(event.target.checked)} /> REDUCED MOTION</label>
         </div>
-        <span className="build-stamp">ND / 0100</span>
+        <span className="build-stamp">ND / 0200</span>
       </footer>
     </main>
   );
