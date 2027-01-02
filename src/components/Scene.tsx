@@ -13,6 +13,7 @@ import { PhysicsReady } from './scene/PhysicsReady';
 import { PlayerVehicle } from './scene/PlayerVehicle';
 import { RivalFleet } from './scene/RivalFleet';
 import { VehicleFollowCamera } from './scene/VehicleFollowCamera';
+import { PerformanceProbe } from './scene/PerformanceProbe';
 import { QUALITY_PROFILES, type QualityLevel } from '../config/quality';
 import { NIGHT_SHIFT_PINK_CITY } from '../config/nightShiftTheme';
 import type { InputController, InputSnapshot } from '../systems/input';
@@ -37,6 +38,7 @@ interface SceneProps {
 
 function SceneComponent({ quality, inputController, active, reducedMotion, onTelemetry, onRaceUpdate, onLeaderboardUpdate, raceSessionId, vehicleId, carColor, performance, rivalPaceMultiplier }: SceneProps) {
   const profile = QUALITY_PROFILES[quality];
+  const performanceProbeEnabled = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('debugPerf') === '1';
   const bodyRef = useRef<RapierRigidBody | null>(null);
   const playerRaceStateRef = useRef(createInitialRaceState());
   const handleRaceUpdate = useCallback((state: RaceTimingState) => {
@@ -63,6 +65,7 @@ function SceneComponent({ quality, inputController, active, reducedMotion, onTel
       }}
     >
       <Suspense fallback={null}>
+        <PerformanceProbe enabled={performanceProbeEnabled && active} />
         <color attach="background" args={[NIGHT_SHIFT_PINK_CITY.skyTop]} />
         <fog attach="fog" args={[NIGHT_SHIFT_PINK_CITY.fog, 30, 125]} />
         <ambientLight intensity={NIGHT_SHIFT_PINK_CITY.ambientIntensity} color={NIGHT_SHIFT_PINK_CITY.ambient} />

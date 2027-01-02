@@ -85,6 +85,13 @@ Phase 4 boundaries: this is spline-following circuit AI, not traffic simulation.
 - Credits, owned vehicles, selected setup, upgrades and career results persist in this browser's local storage. There is no account sync, server save or cross-device restore.
 - A finish panel displays placement and career credits; the next race can be started from the result panel.
 
+## Browser acceptance and performance QA
+
+- `npm run test:e2e` runs desktop Chromium acceptance flows and a mobile-size Chromium emulation project.
+- Browser acceptance covers Home/Garage, local save restoration, career-event locks, race HUD/rivals/controls, reduced-motion initialization and touch-control viewport bounds.
+- Append `?debugPerf=1` to opt in to `window.__NEON_DRIVE_PERF__`, which exposes rolling frame-time estimates and Three.js renderer counters for QA. These are observational metrics, not direct GPU-time or physical-device FPS certification.
+- CI installs Chromium and uploads Playwright HTML reports, traces, screenshots and videos on failure.
+
 ## Controls
 
 | Action | Keyboard | Touch |
@@ -104,6 +111,7 @@ Requirements: Node.js 20.19+ or 22.12+, npm 10+, and a browser with WebGL 2.
 npm install
 npm run typecheck
 npm test
+npm run test:e2e
 npm run build
 npm run dev
 ```
@@ -131,4 +139,4 @@ No package lockfile is fabricated. Generate and review one in a network-enabled 
 
 Previous Phase 5 exact-head verification: strict TypeScript PASS; 9 Vitest files / 51 tests PASS; production build PASS (598 modules transformed). Phase 6 changes and current acceptance status are recorded separately in `PHASE6_VERIFICATION.md`; do not treat CI success as browser/device or FPS evidence.
 
-See `PHASE3_VERIFICATION.md`, `PHASE4_VERIFICATION.md`, `PHASE5_VERIFICATION.md` and `PHASE6_VERIFICATION.md` for implementation scope and remaining validation.
+See `PHASE3_VERIFICATION.md`, `PHASE4_VERIFICATION.md`, `PHASE5_VERIFICATION.md`, `PHASE6_VERIFICATION.md` and `PHASE7_VERIFICATION.md` for implementation scope and remaining validation.
