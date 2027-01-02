@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - neon-drive-bmw-career
+      - neon-drive-phase2-circuit-racing
   pull_request:
     branches:
       - main

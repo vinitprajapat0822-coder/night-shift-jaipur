@@ -1,33 +1,58 @@
-import { Suspense } from 'react';
+import { Suspense, useRef, type MutableRefObject } from 'react';
 import { Canvas } from '@react-three/fiber';
-import { Physics } from '@react-three/rapier';
+import { Physics, type RapierRigidBody } from '@react-three/rapier';
 import { Environment, Lightformer, SoftShadows } from '@react-three/drei';
 import * as THREE from 'three';
 import { CityBlocks } from './scene/CityBlocks';
-import { Road } from './scene/Road';
-import { ShowcaseCar } from './scene/ShowcaseCar';
+import { CircuitTrack } from './scene/CircuitTrack';
+import { TrackRaceController } from './scene/TrackRaceController';
 import { PhysicsReady } from './scene/PhysicsReady';
+import { PlayerVehicle } from './scene/PlayerVehicle';
+import { VehicleFollowCamera } from './scene/VehicleFollowCamera';
 import { QUALITY_PROFILES, type QualityLevel } from '../config/quality';
 import { NIGHT_SHIFT_PINK_CITY } from '../config/nightShiftTheme';
+import type { InputController, InputSnapshot } from '../systems/input';
+import type { VehicleTelemetry } from '../physics/vehicleDynamics';
+import type { RaceProgress } from '../racing/raceProgress';
 
 interface SceneProps {
   quality: QualityLevel;
+  inputController: InputController | null;
+  active: boolean;
+  reducedMotion: boolean;
+  raceSession: number;
+  onTelemetry: (telemetry: VehicleTelemetry) => void;
+  onRaceProgress: (progress: RaceProgress) => void;
+  onVehicleReset: () => void;
 }
 
-export function Scene({ quality }: SceneProps) {
+export function Scene({
+  quality,
+  inputController,
+  active,
+  reducedMotion,
+  raceSession,
+  onTelemetry,
+  onRaceProgress,
+  onVehicleReset,
+}: SceneProps) {
   const profile = QUALITY_PROFILES[quality];
+  const bodyRef = useRef<RapierRigidBody | null>(null);
+  const controlsRef: MutableRefObject<InputSnapshot> = useRef({
+    throttle: 0, brake: 0, steer: 0, handbrake: false, cameraNext: false, reset: false,
+  });
 
   return (
     <Canvas
       shadows={profile.shadows}
       dpr={profile.dpr}
-      camera={{ position: [5.8, 4.2, 8.5], fov: 42, near: 0.1, far: 120 }}
+      camera={{ position: [0, 3.8, -3.8], fov: 54, near: 0.1, far: 180 }}
       gl={{ antialias: true, powerPreference: 'high-performance', alpha: false }}
       onCreated={({ gl, scene }) => {
         gl.shadowMap.enabled = profile.shadows;
         gl.shadowMap.type = THREE.PCFSoftShadowMap;
         gl.toneMapping = THREE.ACESFilmicToneMapping;
-        gl.toneMappingExposure = 1.15;
+        gl.toneMappingExposure = 1.12;
         scene.background = new THREE.Color(NIGHT_SHIFT_PINK_CITY.skyTop);
       }}
     >
@@ -43,10 +68,10 @@ export function Scene({ quality }: SceneProps) {
           castShadow={profile.shadows}
           shadow-mapSize-width={1024}
           shadow-mapSize-height={1024}
-          shadow-camera-left={-14}
-          shadow-camera-right={14}
-          shadow-camera-top={18}
-          shadow-camera-bottom={-18}
+          shadow-camera-left={-30}
+          shadow-camera-right={30}
+          shadow-camera-top={40}
+          shadow-camera-bottom={-40}
           shadow-bias={-0.0001}
         />
         <pointLight position={[-5, 3, -4]} intensity={18} color={NIGHT_SHIFT_PINK_CITY.violetAccent} distance={24} />
@@ -57,12 +82,24 @@ export function Scene({ quality }: SceneProps) {
           <Lightformer form="rect" intensity={1.2} color={NIGHT_SHIFT_PINK_CITY.violetAccent} position={[8, 3, -3]} rotation={[0, -Math.PI / 2, 0]} scale={[8, 3, 1]} />
         </Environment>
         {profile.shadows && <SoftShadows size={18} samples={8} focus={0.25} />}
-        <Road />
+
         <CityBlocks count={profile.buildingCount} />
+
         <Physics gravity={[0, -9.81, 0]} timeStep={1 / 60}>
           <PhysicsReady />
-          <ShowcaseCar />
+          <CircuitTrack />
+          <PlayerVehicle
+            bodyRef={bodyRef}
+            controlsRef={controlsRef}
+            inputController={inputController}
+            active={active}
+            onTelemetry={onTelemetry}
+            onResetRequested={onVehicleReset}
+          />
         </Physics>
+
+        <VehicleFollowCamera bodyRef={bodyRef} controlsRef={controlsRef} reducedMotion={reducedMotion} />
+        <TrackRaceController bodyRef={bodyRef} sessionId={raceSession} onProgress={onRaceProgress} />
       </Suspense>
     </Canvas>
   );

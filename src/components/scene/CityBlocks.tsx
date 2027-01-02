@@ -14,14 +14,34 @@ export function CityBlocks({ count }: CityBlocksProps) {
   const matrices = useMemo(() => {
     const dummy = new THREE.Object3D();
     const values: THREE.Matrix4[] = [];
+    const perSide = Math.max(1, Math.ceil(count / 4));
+
     for (let index = 0; index < count; index += 1) {
-      const side = index % 2 === 0 ? -1 : 1;
-      const depth = -25 + (index % Math.ceil(count / 2)) * 3.1;
-      const x = side * (7.5 + seeded(index, 1) * 10);
+      const side = index % 4;
+      const sequence = Math.floor(index / 4);
+      const progress = sequence / Math.max(1, perSide - 1);
+      const jitter = seeded(index, 1) * 7;
+      let x = 0;
+      let z = 0;
+
+      if (side === 0) {
+        x = -25 - jitter;
+        z = -39 + progress * 50;
+      } else if (side === 1) {
+        x = 25 + jitter;
+        z = -39 + progress * 50;
+      } else if (side === 2) {
+        x = -21 + progress * 42;
+        z = 15 + jitter;
+      } else {
+        x = -21 + progress * 42;
+        z = -43 - jitter;
+      }
+
       const height = 3 + seeded(index, 2) * 13;
-      const width = 1.8 + seeded(index, 3) * 3.8;
-      const depthSize = 1.8 + seeded(index, 4) * 3;
-      dummy.position.set(x, height / 2 - 0.05, depth);
+      const width = 2.2 + seeded(index, 3) * 4.2;
+      const depthSize = 2.2 + seeded(index, 4) * 3.2;
+      dummy.position.set(x, height / 2 - 0.05, z);
       dummy.scale.set(width, height, depthSize);
       dummy.rotation.y = (seeded(index, 5) - 0.5) * 0.12;
       dummy.updateMatrix();
