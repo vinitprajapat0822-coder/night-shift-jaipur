@@ -55,7 +55,7 @@ The circuit geometry uses one static triangle mesh rather than hundreds of separ
 ## Phase 3 — handling, audio and wet-night visual pass
 
 - Vehicle dynamics now accept bounded performance modifiers for engine force, maximum speed, tire grip and steering authority; Phase 5 garage tuning consumes the same interface.
-- Ground asphalt uses deterministic procedural albedo, roughness and tangent-space normal textures. Albedo is tagged sRGB; roughness and normal data remain linear.
+- Ground and the main circuit asphalt mesh use deterministic procedural albedo, roughness and tangent-space normal textures. Albedo is tagged sRGB; roughness and normal data remain linear.
 - A single bounded Three.js `Reflector` puddle patch is enabled on medium/high quality. Low quality disables the reflection pass.
 - Rain uses one pooled `THREE.Points` buffer with deterministic initial positions and a quality-bounded particle count. It is CPU-updated in-place, not a GPU particle simulation.
 - Engine tone is synthesized with Web Audio oscillators after the user starts a race; it uses no third-party sound samples and can be muted.
@@ -129,4 +129,6 @@ No package lockfile is fabricated. Generate and review one in a network-enabled 
 - Phase 5: implemented — local career save, garage, vehicle unlocks, three upgrade tracks, event tiers and race rewards.
 - Phase 6: remaining — browser playtest, physical Android testing, draw-call/GPU/CPU profiling, measured 60 FPS evaluation and release packaging.
 
-See `PHASE3_VERIFICATION.md`, `PHASE4_VERIFICATION.md` and `PHASE5_VERIFICATION.md` for implementation scope and acceptance evidence.
+Exact code-level verification on head `496552e2a85d27e36ea9b6e55328ded5f42c9ae7`: strict TypeScript PASS; 9 Vitest files / 51 tests PASS; production build PASS (598 modules transformed). See [push run #56](https://github.com/vinitprajapat0822-coder/night-shift-jaipur/actions/runs/53250890807) and [PR run #57](https://github.com/vinitprajapat0822-coder/night-shift-jaipur/actions/runs/53250894771).
+
+See `PHASE3_VERIFICATION.md`, `PHASE4_VERIFICATION.md` and `PHASE5_VERIFICATION.md` for implementation scope and remaining device-level validation.

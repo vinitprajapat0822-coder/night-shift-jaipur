@@ -18,7 +18,7 @@
 - Career series: Rookie Night Run, Midnight Sprint and Pink City Grand Prix. Events unlock at 0, 1 and 3 career wins; event tiers scale AI rival pace.
 - Race completion result panel and placement reward. Credits = event completion reward + placement bonus.
 - Duplicate race completion is idempotent through stored race IDs. Locked event settlement is rejected.
-- Career save persists in browser local storage with sanitization of malformed values, unknown vehicle IDs and out-of-range upgrade levels.
+- Career save is wired to Zustand persistence using browser local storage, with sanitization of malformed values, unknown vehicle IDs, unavailable selected events and out-of-range upgrade levels. Cross-session browser storage restoration has not been manually tested.
 - Save includes credits, owned/selected vehicle, selected event, upgrades, wins, podiums, best place, event wins and recent settled race IDs.
 - Phase 3 backfill included: asphalt PBR maps, one quality-gated puddle reflector, pooled rain points and procedural engine tone.
 
@@ -35,16 +35,23 @@
 
 | Check | Evidence | Result |
 |---|---|---|
-| Career save sanitization | `src/career/careerProgression.test.ts` | Added; exact-head CI pending |
-| Vehicle purchase | Purchase validation and selected vehicle tests | Added; exact-head CI pending |
-| Upgrade caps and prices | Level limit, escalation and modifier tests | Added; exact-head CI pending |
-| Event unlocks | 0 / 1 / 3 wins gate tests | Added; exact-head CI pending |
-| Race rewards | Placement payout and duplicate completion tests | Added; exact-head CI pending |
-| Locked-event payout | Settlement rejects locked tier | Added; exact-head CI pending |
-| Local persistence store | `src/store/careerStore.test.ts` | Added; exact-head CI pending |
-| Strict TypeScript / tests / build | GitHub Actions | Pending exact final head |
+| Career save sanitization | `src/career/careerProgression.test.ts` | PASS — malformed save, unknown event and unlock fallback cases |
+| Vehicle purchase | Purchase validation and selected vehicle tests | PASS |
+| Upgrade caps and prices | Level limit, escalation and modifier tests | PASS |
+| Event unlocks | 0 / 1 / 3 wins gate tests | PASS; store rejects locked-event selection |
+| Race rewards | Placement payout and duplicate completion tests | PASS; one-time settlement and locked-tier rejection |
+| Locked-event payout | Settlement rejects locked tier | PASS |
+| Career store actions | `src/store/careerStore.test.ts` | PASS — starter state, purchase guard, selection guard and one-time settlement |
+| Strict TypeScript / tests / build | Push run #56 and PR run #57, exact head `496552e2a85d27e36ea9b6e55328ded5f42c9ae7` | PASS — strict typecheck, 51 tests across 9 files, 598 modules built |
 | Garage mobile layout and keyboard | Browser interaction | Not manually tested |
 | Full-race career payout | Complete multi-car 3-lap browser playtest | Not manually tested |
+
+## Exact-head CI evidence
+
+- Push workflow: [run #56](https://github.com/vinitprajapat0822-coder/night-shift-jaipur/actions/runs/53250890807) — SUCCESS.
+- Pull-request workflow: [run #57](https://github.com/vinitprajapat0822-coder/night-shift-jaipur/actions/runs/53250894771) — SUCCESS.
+- Both validated code head `496552e2a85d27e36ea9b6e55328ded5f42c9ae7`.
+- Runner: Node.js 22.24.0 / npm 10.9.9; 123 packages installed; 9 test files / 51 tests passed; Vite production build transformed 598 modules.
 
 ## Codelit planning status
 
