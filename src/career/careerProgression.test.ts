@@ -30,7 +30,7 @@ describe('career progression', () => {
     expect(save.podiums).toBe(5);
     expect(save.ownedVehicleIds).toEqual(['neon-s1', 'volt-gt']);
     expect(save.selectedVehicleId).toBe('neon-s1');
-    expect(save.selectedEventId).toBe('rookie-night-run');
+    expect(save.selectedEventId).toBe('pink-city-grand-prix');
     const migrated = sanitizeCareerSave({
       ...DEFAULT_CAREER_SAVE,
       wins: 2,
