@@ -33,7 +33,7 @@ export function PlayerVehicle({
 
     const vehicle = world.createVehicleController(chassis);
     vehicle.indexUpAxis = 1;
-    vehicle.indexForwardAxis = 2;
+    vehicle.setIndexForwardAxis = 2;
 
     WHEEL_LAYOUT.forEach((wheel) => {
       vehicle.addWheel(
