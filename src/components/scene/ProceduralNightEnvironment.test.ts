@@ -15,7 +15,7 @@ describe('procedural night HDR environment', () => {
     const second = createNightRadianceTexture();
     const data = texture.image.data as Float32Array;
 
-    expect(texture.mapping).toBe(THREE.EquirectangularReflectionMapping);
+    expect(texture.mapping).toBe(THREE.UVMapping);
     expect(texture.type).toBe(THREE.FloatType);
     expect(texture.colorSpace).toBe(THREE.LinearSRGBColorSpace);
     expect(texture.image.width).toBe(256);

@@ -113,8 +113,8 @@ function SceneComponent({ quality, inputController, active, reducedMotion, onTel
         />
         <pointLight position={[-5, 3, -4]} intensity={18} color={NIGHT_SHIFT_PINK_CITY.violetAccent} distance={24} />
         <pointLight position={[5, 2, -8]} intensity={12} color={NIGHT_SHIFT_PINK_CITY.cyanAccent} distance={22} />
-        <ProceduralNightEnvironment />
-        <Environment resolution={64} background={false}>
+        <Environment resolution={128} background={false}>
+          <ProceduralNightEnvironment />
           <Lightformer form="rect" intensity={2.1} color={NIGHT_SHIFT_PINK_CITY.coolFill} position={[0, 6, -12]} scale={[16, 5, 1]} />
           <Lightformer form="rect" intensity={1.5} color={NIGHT_SHIFT_PINK_CITY.cyanAccent} position={[-8, 2, 2]} rotation={[0, Math.PI / 2, 0]} scale={[8, 3, 1]} />
           <Lightformer form="rect" intensity={1.2} color={NIGHT_SHIFT_PINK_CITY.violetAccent} position={[8, 3, -3]} rotation={[0, -Math.PI / 2, 0]} scale={[8, 3, 1]} />

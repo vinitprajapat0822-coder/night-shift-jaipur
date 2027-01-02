@@ -1,5 +1,4 @@
 import { useEffect, useMemo } from 'react';
-import { useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 
 const ENV_WIDTH = 256;
@@ -60,7 +59,7 @@ export function createNightRadianceTexture(): THREE.DataTexture {
   }
 
   const texture = new THREE.DataTexture(data, ENV_WIDTH, ENV_HEIGHT, THREE.RGBAFormat, THREE.FloatType);
-  texture.mapping = THREE.EquirectangularReflectionMapping;
+  texture.mapping = THREE.UVMapping;
   texture.colorSpace = THREE.LinearSRGBColorSpace;
   texture.wrapS = THREE.RepeatWrapping;
   texture.wrapT = THREE.ClampToEdgeWrapping;
@@ -73,17 +72,13 @@ export function createNightRadianceTexture(): THREE.DataTexture {
 }
 
 export function ProceduralNightEnvironment() {
-  const { scene } = useThree();
   const texture = useMemo(createNightRadianceTexture, []);
+  useEffect(() => () => texture.dispose(), [texture]);
 
-  useEffect(() => {
-    const previousEnvironment = scene.environment;
-    scene.environment = texture;
-    return () => {
-      if (scene.environment === texture) scene.environment = previousEnvironment;
-      texture.dispose();
-    };
-  }, [scene, texture]);
-
-  return null;
+  return (
+    <mesh>
+      <sphereGeometry args={[80, 48, 24]} />
+      <meshBasicMaterial map={texture} side={THREE.BackSide} toneMapped={false} />
+    </mesh>
+  );
 }
