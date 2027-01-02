@@ -16,22 +16,20 @@
 - Forward-only gate crossing with lateral tolerance.
 - Race state machine requires start line, checkpoint 1, checkpoint 2, checkpoint 3, then finish line.
 - Three-lap target with elapsed race time, last lap, best lap and finish state.
-- Vehicle reset also resets race timing to ready.
-- Spawn position moved behind the start/finish line, aligned with the track direction.
-- Race timing and gate-crossing unit tests.
+- Vehicle reset returns the race timer to the ready state.
+- Spawn position is behind the start/finish line and aligned with the circuit direction.
+- Unit tests for lap sequencing, best-lap tracking, forward/reverse gate crossing, lateral bounds, and generated collision geometry.
 
-## Automated acceptance criteria
+## Automated acceptance evidence
 
-| Check | Required evidence | Status |
+| Check | Evidence | Result |
 |---|---|---|
-| TypeScript strict | `npm run typecheck` | Pending CI for Phase 2 commit |
-| Unit tests | `npm test` | Pending CI for Phase 2 commit |
-| Production build | `npm run build` | Pending CI for Phase 2 commit |
-| GitHub Actions | Green exact-head workflow | Pending |
-| Track geometry | All positions finite; road/wall collider arrays non-empty | Covered by track geometry tests |
-| Race order | Start → CP1 → CP2 → CP3 → finish | Covered by state-machine tests |
-| Wrong-way crossing | Reverse crossing rejected | Covered by gate tests |
-| Off-track crossing | Gate crossing outside lateral bounds rejected | Covered by gate tests |
+| Strict TypeScript | GitHub Actions run #16 | PASS |
+| Unit tests | Vitest, geometry + race state + Phase 1 tests | PASS — 3 files before geometry-buffer additions |
+| Production build | GitHub Actions run #16 | PASS — Vite transformed 586 modules |
+| Push workflow | [Run #15](https://github.com/vinitprajapat0822-coder/night-shift-jaipur/actions/runs/53247534184) | PASS |
+| Pull-request workflow | [Run #16](https://github.com/vinitprajapat0822-coder/night-shift-jaipur/actions/runs/53247540391) | PASS |
+| Geometry vertex/index validation | `src/track/trackGeometry.test.ts` | Pending next exact-head CI |
 | Browser driving | Live browser controls and collision inspection | Not run — browser session required |
 | Phone controls | Touch/pointer driving on a physical device | Not run — device session required |
 | Performance | FPS/GPU/CPU profiling at quality presets | Not measured |
@@ -40,10 +38,10 @@
 
 - This is a single-player arcade circuit, not a licensed BMW vehicle simulation.
 - No AI opponents, split timing, penalties, off-track recovery automation, damage, career unlocks or online leaderboard.
-- Road and barrier collision share a static trimesh to avoid hundreds of physics bodies.
+- Road and barrier collision share one static trimesh to avoid hundreds of physics bodies.
 - Road uses the current PBR surface model. Bounded planar reflections, true volumetric fog and GPU particles remain deferred.
 - A green CI run validates compilation, tests and build; it does not prove vehicle handling quality or 60 FPS on a phone.
 
 ## Release gate
 
-Do not claim Phase 2 is fully accepted until exact-head CI passes and the circuit has been manually driven through all checkpoints and three laps in a browser. Physical Android test and representative-device FPS profiling remain separately required.
+Exact-head CI must pass with geometry-buffer tests included. Browser driving through all three checkpoints and three laps, physical Android touch testing, and representative-device FPS profiling remain manual acceptance tasks.
